@@ -24,6 +24,7 @@ gem 'sprockets-rails'
 gem 'stimulus-rails'
 gem 'terser'
 gem 'trilogy'
+gem 'turbo-rails'
 gem 'umts-auth', '0.0.0.pre.dev', github: 'umts/auth', branch: 'main'
 gem 'umts-brand', '0.0.0.pre.dev', github: 'umts/brand', branch: 'main'
 

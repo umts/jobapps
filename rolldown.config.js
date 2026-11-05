@@ -6,6 +6,7 @@ export default defineConfig({
   output: {
     file: "app/assets/builds/application.js",
     format: "esm",
+    codeSplitting: false,
     sourcemap: true,
   },
   // TODO: Remove when library is published.
