@@ -113,6 +113,16 @@ describe 'Positions' do
         expect(flash[:notice]).to eq('Successfully created position')
       end
 
+      context 'with managers' do
+        let(:new_manager) { create(:user) }
+        let(:attributes) { { name: 'Operator', manager_ids: [new_manager.id] } }
+
+        it 'creates the position with those managers' do
+          submit
+          expect(Position.find_by(name: 'Operator').managers).to contain_exactly(new_manager)
+        end
+      end
+
       context 'with invalid attributes' do
         let(:attributes) { { name: '' } }
 
@@ -191,6 +201,56 @@ describe 'Positions' do
         end
 
         it { is_expected.to have_http_status(:unprocessable_content) }
+      end
+
+      context 'when changing the managers' do
+        let(:attributes) { { name: 'Operator', manager_ids: [manager.id, create(:user).id] } }
+
+        it 'does not change the managers' do
+          submit
+          expect(position.reload.managers).to contain_exactly(manager)
+        end
+
+        it 'still saves the other changes' do
+          submit
+          expect(position.reload.name).to eq('Operator')
+        end
+      end
+    end
+
+    context 'when logged in as an admin' do
+      let(:new_manager) { create(:user) }
+      let(:attributes) { { name: 'Operator', manager_ids: [manager.id, new_manager.id] } }
+
+      before { when_current_user_is :admin }
+
+      it 'sets the managers' do
+        submit
+        expect(position.reload.managers).to contain_exactly(manager, new_manager)
+      end
+
+      it 'keeps the email settings of managers who stay' do
+        submit
+        expect(position.position_managers.find_by(user: manager).email).to be(false)
+      end
+
+      context 'when removing every manager' do
+        let(:attributes) { { name: 'Operator', manager_ids: [''] } }
+
+        it 'removes them' do
+          manager
+          submit
+          expect(position.reload.managers).to be_empty
+        end
+      end
+
+      context 'with invalid attributes' do
+        let(:attributes) { { name: '', manager_ids: [new_manager.id] } }
+
+        it 'does not change the managers' do
+          manager
+          expect { submit }.not_to(change { position.reload.managers.to_a })
+        end
       end
     end
   end

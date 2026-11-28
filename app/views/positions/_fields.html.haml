@@ -9,3 +9,11 @@
   = fields.label :not_hiring_text, class: 'form-label'
   = fields.text_area :not_hiring_text, class: 'form-control'
   .form-text Shown to applicants when the application isn't active. Leave blank to use the default.
+- if allowed_to?(:update_managers?, fields.object)
+  .mb-3
+    = fields.label :manager_ids, 'Managers', class: 'form-label'
+    = fields.collection_select :manager_ids, fields.object.managers, :id, :name_and_email, {},
+                               multiple: true, class: 'form-select',
+                               data: { controller: 'tom-select',
+                                       'tom-select-search': true,
+                                       'tom-select-remote': users_path(format: :json) }
