@@ -4,56 +4,34 @@ require 'rails_helper'
 
 describe Interview do
   describe 'send_confirmation callback' do
-    let(:mail) { ActionMailer::MessageDelivery.new(JobappsMailer, :interview_confirmation) }
+    let(:interview) { build(:interview) }
 
-    before do
-      allow(JobappsMailer).to receive(:interview_confirmation).and_return(mail)
-      allow(mail).to receive(:deliver_later).and_return(true)
-    end
-
-    it 'creates the interview confirmation mail when interview is created' do
-      create(:interview)
-      expect(JobappsMailer).to have_received(:interview_confirmation)
-    end
-
-    it 'sends the interview confirmation when interview is created' do
-      create(:interview)
-      expect(mail).to have_received(:deliver_later)
+    it 'enqueues the interview confirmation mail when interview is created' do
+      expect { interview.save! }.to have_enqueued_mail(InterviewsMailer, :interview_confirmation)
+        .with(params: { interview: interview, user: interview.user }, args: [])
     end
   end
 
   describe 'resend_confirmation callback' do
-    let(:mail) { ActionMailer::MessageDelivery.new(JobappsMailer, :interview_reschedule) }
     let(:interview) { create(:interview) }
 
-    before do
-      allow(JobappsMailer).to receive(:interview_reschedule).and_return(mail)
-      allow(mail).to receive(:deliver_later).and_return(true)
+    it 'enqueues the reschedule email when the location changes' do
+      expect do
+        interview.update(location: 'another location')
+      end.to have_enqueued_mail(InterviewsMailer, :interview_reschedule)
+        .with(params: { interview: interview, user: interview.user }, args: [])
     end
 
-    it 'creates the reschedule email when the location changes' do
-      interview.update location: 'another location'
-      expect(JobappsMailer).to have_received(:interview_reschedule)
-    end
-
-    it 'sends the resceduled email when the location changes' do
-      interview.update location: 'another location'
-      expect(mail).to have_received(:deliver_later)
-    end
-
-    it 'creates the rescheduled email when the scheduled time changes' do
-      interview.update scheduled: 1.day.from_now.to_datetime
-      expect(JobappsMailer).to have_received(:interview_reschedule)
-    end
-
-    it 'sends the rescheduled email when the scheduled time changes' do
-      interview.update scheduled: 1.day.from_now.to_datetime
-      expect(mail).to have_received(:deliver_later)
+    it 'enqueues the rescheduled email when the scheduled time changes' do
+      expect do
+        interview.update(scheduled: 1.day.from_now.to_datetime)
+      end.to have_enqueued_mail(InterviewsMailer, :interview_reschedule)
+        .with(params: { interview: interview, user: interview.user }, args: [])
     end
 
     it 'does not send anything if completed changes' do
       interview.toggle :completed
-      expect(JobappsMailer).not_to have_received(:interview_reschedule)
+      expect { interview.toggle :completed }.not_to have_enqueued_mail(InterviewsMailer, :interview_reschedule)
     end
   end
 

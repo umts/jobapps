@@ -57,10 +57,10 @@ class Interview < ApplicationRecord
   def resend_confirmation
     return unless saved_change_to_location? || saved_change_to_scheduled?
 
-    JobappsMailer.interview_reschedule(self).deliver_later
+    InterviewsMailer.with(interview: self, user: user).interview_reschedule.deliver_later
   end
 
   def send_confirmation
-    JobappsMailer.interview_confirmation(self).deliver_later
+    InterviewsMailer.with(interview: self, user: user).interview_confirmation.deliver_later
   end
 end

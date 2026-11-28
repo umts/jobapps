@@ -4,32 +4,15 @@ require 'rails_helper'
 
 describe ApplicationSubmission do
   describe '#email_subscribers' do
-    subject(:call) do
-      record.email_subscribers applicant: record.user
-    end
+    subject(:call) { record.email_subscribers(applicant: applicant) }
 
     let(:record) { create(:application_submission) }
-    let(:mail) do
-      ActionMailer::MessageDelivery.new JobappsMailer,
-                                        :application_notification,
-                                        record.position,
-                                        record.user
-    end
+    let(:applicant) { record.user }
+    let(:position) { record.position }
 
-    before do
-      allow(JobappsMailer).to receive(:application_notification).and_return(mail)
-      allow(mail).to receive(:deliver_later).and_return true
-    end
-
-    it 'makes a notification email for position managers with email enabled' do
-      call
-      expect(JobappsMailer).to have_received(:application_notification)
-        .with(record.position, record.user).once
-    end
-
-    it 'sends the notification email to position managers' do
-      call
-      expect(mail).to have_received(:deliver_later).exactly(1).times
+    it 'sends a notification email for position managers with email enabled' do
+      expect { call }.to have_enqueued_mail(ApplicationSubmissionsMailer, :application_notification)
+        .with(params: { position: position, applicant: applicant }, args: [])
     end
   end
 
@@ -111,36 +94,22 @@ describe ApplicationSubmission do
     subject(:call) { record.deny }
 
     let(:record) { create(:application_submission) }
-    let(:note) { 'a staff note' }
-    let(:mail) do
-      ActionMailer::MessageDelivery.new(JobappsMailer, :application_denial, record)
-    end
-
-    before do
-      allow(JobappsMailer).to receive(:application_denial).and_return(mail)
-      allow(mail).to receive(:deliver_later).and_return true
-    end
+    let(:user) { record.user }
 
     context 'with notify_of_denial set to true' do
       before { record.notify_of_denial = true }
 
       it 'creates an application denial email' do
-        call
-        expect(JobappsMailer).to have_received(:application_denial).with(record)
-      end
-
-      it 'sends the application denial email' do
-        call
-        expect(mail).to have_received(:deliver_later)
+        expect { call }.to have_enqueued_mail(ApplicationSubmissionsMailer, :application_denial)
+          .with(params: { application_submission: record }, args: [])
       end
     end
 
     context 'with notify_applicant set to false' do
       before { record.notify_of_denial = false }
 
-      it 'does not send application denial email' do
-        call
-        expect(JobappsMailer).not_to have_received(:application_denial)
+      it 'does not create an application denial email' do
+        expect { call }.not_to have_enqueued_mail(ApplicationSubmissionsMailer, :application_denial)
       end
     end
   end
@@ -158,33 +127,30 @@ describe ApplicationSubmission do
   end
 
   describe 'saving for later' do
-    let(:record) { create(:application_submission, saved_for_later: false) }
-
-    let :mail do
-      ActionMailer::MessageDelivery.new(JobappsMailer, :send_note_for_later, record)
+    subject(:call) do
+      record.update(
+        saved_for_later: saved_for_later,
+        mail_note_for_later: true,
+        note_for_later: 'later'
+      )
     end
 
-    before do
-      allow(JobappsMailer).to receive(:send_note_for_later).and_return(mail)
-      allow(mail).to receive(:deliver_later).and_return true
-    end
+    let(:record) { create(:application_submission) }
 
     context 'when mail to the applicant is desired' do
-      it 'calls the mailer method' do
-        record.update(saved_for_later: true, mail_note_for_later: true, note_for_later: 'avacadooo')
-        expect(JobappsMailer).to have_received(:send_note_for_later).with(record)
-      end
+      let(:saved_for_later) { true }
 
-      it 'sends the email' do
-        record.update(saved_for_later: true, mail_note_for_later: true, note_for_later: 'avacadooo')
-        expect(mail).to have_received(:deliver_later)
+      it 'enqueues the note for later email' do
+        expect { call }.to have_enqueued_mail(ApplicationSubmissionsMailer, :send_note_for_later)
+          .with(params: { application_submission: record }, args: [])
       end
     end
 
     context 'when mail to the applicant is not desired' do
-      it 'does not call the mailer method' do
-        record.update(saved_for_later: true, mail_note_for_later: false, note_for_later: 'avacadooo')
-        expect(JobappsMailer).not_to have_received(:send_note_for_later)
+      let(:saved_for_later) { false }
+
+      it 'does not enqueue the note for later email' do
+        expect { call }.not_to have_enqueued_mail(ApplicationSubmissionsMailer, :send_note_for_later)
       end
     end
   end
@@ -204,7 +170,7 @@ describe ApplicationSubmission do
       expect(record.saved_for_later).to be(false)
     end
 
-    it 'udpates the date_for_later attribute to be nil' do
+    it 'updates the date_for_later attribute to be nil' do
       call
       expect(record.date_for_later).to be_nil
     end
@@ -228,9 +194,8 @@ describe ApplicationSubmission do
       end
 
       it 'notifies staff of the moved record' do
-        allow(JobappsMailer).to receive(:saved_application_notification)
-        call
-        expect(JobappsMailer).to have_received(:saved_application_notification).with(record)
+        expect { call }.to have_enqueued_mail(ApplicationSubmissionsMailer, :saved_application_notification)
+          .with(params: { application_submission: record }, args: [])
       end
     end
 
@@ -251,9 +216,8 @@ describe ApplicationSubmission do
       end
 
       it 'sends one combined email' do
-        allow(JobappsMailer).to receive(:saved_applications_notification)
-        call
-        expect(JobappsMailer).to have_received(:saved_applications_notification).once
+        expect { call }.to have_enqueued_mail(ApplicationSubmissionsMailer, :saved_applications_notification)
+          .with(params: { application_submissions: records, email: 'foo@example.com' }, args: [])
       end
     end
 
@@ -272,9 +236,7 @@ describe ApplicationSubmission do
       end
 
       it 'does not send any emails' do
-        allow(JobappsMailer).to receive(:saved_application_notification)
-        call
-        expect(JobappsMailer).not_to have_received(:saved_application_notification)
+        expect { call }.not_to have_enqueued_mail(ApplicationSubmissionsMailer)
       end
     end
   end
