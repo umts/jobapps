@@ -4,8 +4,7 @@ class JobappsMailer < ApplicationMailer
   def application_denial(application_submission)
     @application_submission = application_submission
     @user = @application_submission.user
-    template = @application_submission.position.application_template
-    mail to: @user.email, reply_to: template&.email
+    mail to: @user.email, reply_to: @application_submission.position.email
   end
 
   def application_notification(position, applicant)
@@ -18,22 +17,19 @@ class JobappsMailer < ApplicationMailer
   def interview_confirmation(interview)
     @interview = interview
     @user = interview.user
-    template = interview.application_submission.position.application_template
-    mail to: @user.email, reply_to: template&.email
+    mail to: @user.email, reply_to: interview.application_submission.position.email
   end
 
   def interview_reschedule(interview)
     @interview = interview
     @user = interview.user
-    template = interview.application_submission.position.application_template
-    mail to: @user.email, reply_to: template&.email
+    mail to: @user.email, reply_to: interview.application_submission.position.email
   end
 
   def send_note_for_later(application_submission)
-    template = application_submission.position.application_template
     @user = application_submission.user
     @record = application_submission
-    mail to: @user.email, reply_to: template&.email
+    mail to: @user.email, reply_to: application_submission.position.email
   end
 
   def saved_application_notification(record)

@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 FactoryBot.define do
-  factory :application_draft do
-    application_template
+  factory :position_draft do
+    position
     user
+    name { position.name }
   end
 end
