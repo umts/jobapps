@@ -30,4 +30,12 @@ describe User do
       expect(user).not_to be_student
     end
   end
+
+  describe '#destroy' do
+    it 'destroys the position drafts of the user' do
+      draft = create(:position_draft)
+      draft.user.destroy
+      expect(PositionDraft.where(id: draft.id)).to be_empty
+    end
+  end
 end

@@ -8,11 +8,7 @@ describe ApplicationSubmissionsMailer do
   describe '.application_denial' do
     subject(:output) { described_class.with(application_submission: application_submission).application_denial }
 
-    let(:position) { create(:position) }
-
-    let! :template do
-      create(:application_template, position:, email: 'steve@sharklazers.com')
-    end
+    let(:position) { create(:position, email: 'steve@sharklazers.com') }
 
     let :application_submission do
       create(:application_submission, staff_note: 'note', position:)
@@ -31,7 +27,7 @@ describe ApplicationSubmissionsMailer do
     end
 
     it 'has the correct reply-to' do
-      expect(output.reply_to).to eq([template.email])
+      expect(output.reply_to).to eq(['steve@sharklazers.com'])
     end
 
     context 'when a rejection message exists' do
@@ -86,11 +82,8 @@ describe ApplicationSubmissionsMailer do
 
     let :record do
       create(:application_submission, saved_for_later: true,
-                                      note_for_later: 'We need you to grow up a little')
-    end
-
-    let! :template do
-      create(:application_template, position: record.position, email: 'steve@sharklazers.com')
+                                      note_for_later: 'We need you to grow up a little',
+                                      position: create(:position, email: 'steve@sharklazers.com'))
     end
 
     it 'emails from the default address' do
@@ -102,7 +95,7 @@ describe ApplicationSubmissionsMailer do
     end
 
     it 'has the correct reply-to address' do
-      expect(output.reply_to).to eq([template.email])
+      expect(output.reply_to).to eq(['steve@sharklazers.com'])
     end
 
     it 'has the correct subject' do
