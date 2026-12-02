@@ -12,6 +12,4 @@ class PositionPolicy < ApplicationPolicy
   def index? = logged_in?
 
   def create? = false
-
-  def update_managers? = false
 end

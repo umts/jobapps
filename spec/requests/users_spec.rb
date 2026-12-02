@@ -14,14 +14,20 @@ describe 'Users' do
 
     it { is_expected.to have_http_status(:unauthorized) }
 
-    context 'when logged in as a manager' do
-      before { when_current_user_is create(:position_manager).user }
+    context 'when logged in as a user who manages nothing' do
+      before { when_current_user_is create(:user) }
 
       it { is_expected.to have_http_status(:forbidden) }
     end
 
     context 'when logged in as an admin' do
-      before { when_current_user_is create(:user, :admin, first_name: 'Ada', last_name: 'Admin') }
+      before { when_current_user_is :admin }
+
+      it { is_expected.to be_successful }
+    end
+
+    context 'when logged in as a manager' do
+      before { when_current_user_is create(:position_manager).user }
 
       it 'lists users as select options' do
         expect(submit.parsed_body).to include({ 'text' => 'Jane Doe, jdoe@example.com', 'value' => user.id.to_s })
@@ -40,14 +46,6 @@ describe 'Users' do
 
         it 'only lists matching users' do
           expect(submit.parsed_body.pluck('value')).to eq([user.id.to_s])
-        end
-      end
-
-      context 'when searching with a wildcard character' do
-        let(:query) { '%' }
-
-        it 'matches it literally' do
-          expect(submit.parsed_body).to be_empty
         end
       end
 

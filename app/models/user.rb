@@ -14,11 +14,6 @@ class User < ApplicationRecord
 
   default_scope { order :last_name, :first_name }
 
-  scope :search, lambda { |query|
-    pattern = "%#{sanitize_sql_like query.to_s}%"
-    where("CONCAT(first_name, ' ', last_name) LIKE :pattern OR email LIKE :pattern", pattern:)
-  }
-
   def full_name
     "#{first_name} #{last_name}"
   end

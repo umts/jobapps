@@ -34,13 +34,9 @@ class PositionsController < ApplicationController
   end
 
   def update
-    # manager_ids= writes to the database right away, so roll it back if the position doesn't save
-    saved = Position.transaction do
-      @position.assign_attributes position_params
-      authorize! @position
-      @position.save || raise(ActiveRecord::Rollback)
-    end
-    if saved
+    @position.assign_attributes position_params
+    authorize! @position
+    if @position.save
       flash_success_for(@position)
       redirect_to edit_position_path(@position)
     else
@@ -76,8 +72,6 @@ class PositionsController < ApplicationController
   end
 
   def position_params
-    attributes = %i[name default_interview_location not_hiring_text]
-    attributes << { manager_ids: [] } if allowed_to?(:update_managers?, @position)
-    params.expect position: attributes
+    params.expect position: [:name, :default_interview_location, :not_hiring_text, { selected_manager_ids: [] }]
   end
 end
