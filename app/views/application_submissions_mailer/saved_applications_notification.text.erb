@@ -1,0 +1,18 @@
+Hello,
+
+The following applications which you had saved for later have been moved back to the dashboard and are now ready for your review:
+
+<%- @applications_by_position.each do |position, application_submissions| -%>
+<%= position.name %>
+<%= '-' * position.name.length %>
+
+<%- application_submissions.each do |application_submission| -%>
+<%= render 'application_mailer/details',
+           details: [['Applicant', application_submission.user.full_name],
+                     ['Applied on', application_submission.created_at.to_fs(:long_with_time)],
+                     ['Note', application_submission.note_for_later]] %>
+<%- end -%>
+<%- end -%>
+
+
+

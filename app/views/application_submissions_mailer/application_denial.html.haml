@@ -1,0 +1,12 @@
+- position_name = @application_submission.position&.name
+
+%p Hello #{@user.first_name},
+
+- if @application_submission.rejection_message.present?
+  %p Your application to the #{@position.name} position has been denied for the following reason:
+  = succeed '.' do
+    = @application_submission.rejection_message
+- else
+  %p Your application to the #{@position.name} position has been denied.
+
+= render 'application_mailer/signoff'
