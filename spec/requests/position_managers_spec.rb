@@ -2,7 +2,6 @@
 
 require 'rails_helper'
 
-# Managers are picked on the position form
 describe 'Position managers' do
   let(:position) { create(:position) }
   let(:manager) { create(:position_manager, position:).user }

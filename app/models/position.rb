@@ -12,11 +12,8 @@ class Position < ApplicationRecord
 
   validates :name, presence: true
 
-  # The users picked in the managers select, including picks that aren't saved yet
   def selected_manager_ids = position_managers.reject(&:marked_for_destruction?).map(&:user_id)
 
-  # Adds the users picked who aren't managers yet and removes the managers who weren't picked, once the position saves.
-  # Managers who stay keep their email setting.
   def selected_manager_ids=(user_ids)
     user_ids = user_ids.compact_blank.map(&:to_i).uniq
     kept_or_removed = position_managers.map do |manager|
