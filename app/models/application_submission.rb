@@ -48,12 +48,12 @@ class ApplicationSubmission < ApplicationRecord
 
   before_save do
     if saved_for_later_changed? && saved_for_later? && mail_note_for_later
-      JobappsMailer.send_note_for_later(self).deliver_later
+      ApplicationSubmissionsMailer.with(application_submission: self).send_note_for_later.deliver_later
     end
   end
-
   def email_subscribers(applicant:)
-    JobappsMailer.application_notification(position, applicant).deliver_later
+    ApplicationSubmissionsMailer.with(position: position,
+                                      applicant: applicant).application_notification.deliver_later
   end
 
   def questions_hash
@@ -63,7 +63,10 @@ class ApplicationSubmission < ApplicationRecord
   end
 
   def deny
-    JobappsMailer.application_denial(self).deliver_later if notify_of_denial
+    return unless notify_of_denial
+
+    ApplicationSubmissionsMailer.with(application_submission: self)
+                                .application_denial.deliver_later
   end
 
   def move_to_dashboard
@@ -85,8 +88,8 @@ class ApplicationSubmission < ApplicationRecord
     email_records = where(date_for_later: ..Time.zone.today)
                     .where.not(email_to_notify: [nil, ''])
     if email_records.one?
-      record = records.first
-      JobappsMailer.saved_application_notification(record)
+      record = email_records.first
+      ApplicationSubmissionsMailer.with(application_submission: record).saved_application_notification.deliver_later
     elsif email_records.many?
       send_notification_emails! email_records
     end
@@ -148,8 +151,8 @@ class ApplicationSubmission < ApplicationRecord
   def self.send_notification_emails!(records)
     records_by_email = records.includes(:position).group_by(&:email_to_notify)
     records_by_email.each_pair do |address, email_records|
-      records_by_position = email_records.group_by(&:position)
-      JobappsMailer.saved_applications_notification records_by_position, address
+      ApplicationSubmissionsMailer.with(application_submissions: email_records,
+                                        email: address).saved_applications_notification.deliver_later
     end
   end
 end

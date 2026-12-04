@@ -1,0 +1,7 @@
+Hello <%= @user.first_name %>,
+
+Your application to the <%= @position&.name %> position has been saved for later review due to the following reason:
+
+<%= @application_submission.note_for_later %> 
+
+<%= render 'application_mailer/signoff' %>

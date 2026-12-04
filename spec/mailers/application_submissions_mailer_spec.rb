@@ -2,11 +2,11 @@
 
 require 'rails_helper'
 
-describe JobappsMailer do
+describe ApplicationSubmissionsMailer do
   let(:from) { 'transit-it@admin.umass.edu' }
 
   describe '.application_denial' do
-    subject(:output) { described_class.application_denial application_submission }
+    subject(:output) { described_class.with(application_submission: application_submission).application_denial }
 
     let(:position) { create(:position) }
 
@@ -55,7 +55,7 @@ describe JobappsMailer do
 
   describe '.application_notification' do
     subject :output do
-      described_class.application_notification position, applicant
+      described_class.with(position: position, applicant: applicant).application_notification
     end
 
     let(:position) { create(:position) }
@@ -81,78 +81,8 @@ describe JobappsMailer do
     end
   end
 
-  describe '.interview_confirmation' do
-    subject(:output) { described_class.interview_confirmation interview }
-
-    let(:position) { create(:position) }
-
-    let! :template do
-      create(:application_template, position:, email: 'steve@sharklazers.com')
-    end
-
-    let :interview do
-      application_submission = create(:application_submission, staff_note: 'note', position:)
-      create(:interview, application_submission:)
-    end
-
-    it 'emails from the default address' do
-      expect(output.from).to eq(Array(from))
-    end
-
-    it 'emails to the interviewee' do
-      expect(output.to).to eq([interview.user.email])
-    end
-
-    it 'has a subject of interview confirmation' do
-      expect(output.subject).to eq('Interview Confirmation')
-    end
-
-    it 'includes the date and time of the interview' do
-      expect(output.body.encoded).to include(interview.scheduled.to_fs(:long_with_time))
-    end
-
-    it 'has the correct reply-to address' do
-      expect(output.reply_to).to eq([template.email])
-    end
-  end
-
-  describe '.interview_reschedule' do
-    subject(:output) { described_class.interview_reschedule interview }
-
-    let(:position) { create(:position) }
-
-    let! :template do
-      create(:application_template, position:, email: 'steve@sharklazers.com')
-    end
-
-    let :interview do
-      application_submission = create(:application_submission, staff_note: 'note', position:)
-      create(:interview, application_submission:)
-    end
-
-    it 'emails from the default address' do
-      expect(output.from).to eq(Array(from))
-    end
-
-    it 'emails to the interviewee' do
-      expect(output.to).to eq([interview.user.email])
-    end
-
-    it 'has a subject of interview rescheduled' do
-      expect(output.subject).to eq('Interview Rescheduled')
-    end
-
-    it 'includes the date and time of the interview' do
-      expect(output.body.encoded).to include(interview.scheduled.to_fs(:long_with_time))
-    end
-
-    it 'has the correct reply-to address' do
-      expect(output.reply_to).to eq([template.email])
-    end
-  end
-
   describe '.send_note_for_later' do
-    subject(:output) { described_class.send_note_for_later record }
+    subject(:output) { described_class.with(application_submission: record).send_note_for_later }
 
     let :record do
       create(:application_submission, saved_for_later: true,
@@ -185,7 +115,7 @@ describe JobappsMailer do
   end
 
   describe '.saved_application_notification' do
-    subject(:output) { described_class.saved_application_notification record }
+    subject(:output) { described_class.with(application_submission: record).saved_application_notification }
 
     let(:record) { create(:application_submission, email_to_notify: 'foo@example.com') }
 
@@ -217,7 +147,7 @@ describe JobappsMailer do
 
   describe '.saved_applications_notification' do
     subject :output do
-      described_class.saved_applications_notification({ position => records }, email)
+      described_class.with(application_submissions: records, email: email).saved_applications_notification
     end
 
     let(:position) { create(:position) }
