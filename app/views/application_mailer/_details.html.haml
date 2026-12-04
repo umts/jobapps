@@ -1,0 +1,9 @@
+-# haml-lint:disable InlineStyles
+%table{ role: 'presentation', cellspacing: 0, cellpadding: 0, style: 'border-collapse: collapse; margin: 0 0 16px;' }
+  - details.each do |label, value|
+    - next if value.blank?
+    %tr
+      %th{ align: 'left', valign: 'top', style: 'padding: 2px 16px 2px 0; white-space: nowrap;' }= label
+      %td{ valign: 'top', style: 'padding: 2px 0;' }= value
+
+
