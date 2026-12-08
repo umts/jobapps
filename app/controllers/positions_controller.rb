@@ -72,6 +72,6 @@ class PositionsController < ApplicationController
   end
 
   def position_params
-    params.expect position: %i[name default_interview_location not_hiring_text]
+    params.expect position: [:name, :default_interview_location, :not_hiring_text, { selected_manager_ids: [] }]
   end
 end
