@@ -12,7 +12,6 @@ class Position < ApplicationRecord
   has_many :interviews, through: :application_submissions
   has_many :managers, through: :position_managers, source: :user
   accepts_nested_attributes_for :position_managers, allow_destroy: true
-  accepts_nested_attributes_for :questions
 
   validates :name, presence: true
   validates :active, inclusion: { in: [true, false] }
@@ -49,5 +48,24 @@ class Position < ApplicationRecord
     end
     added = (user_ids - position_managers.map(&:user_id)).map { |user_id| { user_id: } }
     self.position_managers_attributes = kept_or_removed + added
+  end
+
+  def replace_questions(question_data)
+    questions.destroy_all
+    build_questions(question_data).each do |question|
+      questions << question
+      question.errors.each { |error| errors.add :base, "Question #{question.number}: #{error.full_message}" }
+    end
+  end
+
+  def build_questions(question_data)
+    question_data.reject { |question_attributes| blank_question? question_attributes }
+                 .map.with_index(1) { |question_attributes, number| Question.new question_attributes.merge(number:) }
+  end
+
+  private
+
+  def blank_question?(question_attributes)
+    question_attributes.values_at(:prompt, :data_type).all?(&:blank?)
   end
 end

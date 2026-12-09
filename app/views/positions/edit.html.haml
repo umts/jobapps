@@ -5,7 +5,7 @@
     - card.body do
       .card-body
         = form_with model: @position, html: { id: 'position-form' } do |f|
-          = render partial: 'fields', object: f
+          = render partial: 'fields', object: f, locals: { questions: @questions }
         .row.g-3
           .col
             .d-grid

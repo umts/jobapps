@@ -3,20 +3,7 @@ Rails.application.routes.draw do
 
   get '/up' => 'rails/health#show', as: :rails_health_check
 
-  resources :application_templates, as: :applications, path: :applications, only: [:new, :show] do
-    member do
-      post :toggle_active
-      post :toggle_eeo_enabled
-      post :toggle_unavailability_enabled
-      post :toggle_resume_upload_enabled
-    end
-  end
-
-  resources :application_drafts, as: :drafts, except: [:create, :index] do
-    member do
-      post :update_application_template
-    end
-  end
+  resources :application_templates, as: :applications, path: :applications, only: :show
 
   resources :application_submissions, only: [:create, :show] do
     collection do
