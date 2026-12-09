@@ -26,6 +26,7 @@
     "multiple-select": "^2.4.0",
     "rolldown": "*",
     "sass": "*",
+    "sortablejs": "*",
     "tom-select": "*"
   },
   "devDependencies": {

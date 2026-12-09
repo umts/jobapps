@@ -85,7 +85,10 @@ describe 'Positions' do
       response
     end
 
-    let(:attributes) { { name: 'Operator', default_interview_location: 'Bus Garage', not_hiring_text: 'Soon' } }
+    let :attributes do
+      { name: 'Operator', default_interview_location: 'Bus Garage', not_hiring_text: 'Soon', active: false,
+        email: 'hiring@example.com', eeo_enabled: false, unavailability_enabled: true, resume_upload_enabled: true }
+    end
 
     it { is_expected.to have_http_status(:unauthorized) }
 
@@ -100,8 +103,7 @@ describe 'Positions' do
 
       it 'creates the position with the given attributes' do
         submit
-        expect(Position.find_by(name: 'Operator'))
-          .to have_attributes(default_interview_location: 'Bus Garage', not_hiring_text: 'Soon')
+        expect(Position.find_by(name: 'Operator')).to have_attributes(attributes.except(:name))
       end
 
       it 'redirects to the edit page' do
@@ -113,8 +115,31 @@ describe 'Positions' do
         expect(flash[:notice]).to eq('Successfully created position')
       end
 
+      context 'with questions' do
+        let :attributes do
+          { name: 'Operator', questions: { '0' => { prompt: '' },
+                                           '1' => { prompt: 'Why?', data_type: 'text', required: '1' } } }
+        end
+
+        it 'creates the position with those questions' do
+          submit
+          expect(Position.find_by(name: 'Operator').questions.map { |question| [question.number, question.prompt] })
+            .to eq([[1, 'Why?']])
+        end
+      end
+
       context 'with invalid attributes' do
         let(:attributes) { { name: '' } }
+
+        it 'does not create the position' do
+          expect { submit }.not_to change(Position, :count)
+        end
+
+        it { is_expected.to have_http_status(:unprocessable_content) }
+      end
+
+      context 'with an invalid question' do
+        let(:attributes) { { name: 'Operator', questions: { '1' => { prompt: 'Why?' } } } }
 
         it 'does not create the position' do
           expect { submit }.not_to change(Position, :count)
@@ -152,7 +177,10 @@ describe 'Positions' do
       response
     end
 
-    let(:attributes) { { name: 'Operator', default_interview_location: 'Bus Garage', not_hiring_text: 'Soon' } }
+    let :attributes do
+      { name: 'Operator', default_interview_location: 'Bus Garage', not_hiring_text: 'Soon', active: false,
+        email: 'hiring@example.com', eeo_enabled: false, unavailability_enabled: true, resume_upload_enabled: true }
+    end
 
     it { is_expected.to have_http_status(:unauthorized) }
 
@@ -188,6 +216,67 @@ describe 'Positions' do
 
         it 'does not update the position' do
           expect { submit }.not_to(change { position.reload.name })
+        end
+
+        it { is_expected.to have_http_status(:unprocessable_content) }
+      end
+
+      context 'with questions' do
+        let :attributes do
+          { name: 'Operator', questions: { '0' => { prompt: '' },
+                                           '9' => { prompt: 'Why?', data_type: 'text', required: '1' },
+                                           '2' => { prompt: '', data_type: '' },
+                                           '5' => { prompt: 'When?', data_type: 'date', required: '0' } } }
+        end
+
+        before { create(:question, position:, prompt: 'Old') }
+
+        it 'replaces the questions with the ones that were filled in, numbered in the order they were sent' do
+          submit
+          expect(position.reload.questions.map { |question| question.slice(:number, :prompt, :data_type, :required) })
+            .to eq([{ 'number' => 1, 'prompt' => 'Why?', 'data_type' => 'text', 'required' => true },
+                    { 'number' => 2, 'prompt' => 'When?', 'data_type' => 'date', 'required' => false }])
+        end
+      end
+
+      context 'with every question removed' do
+        let(:attributes) { { name: 'Operator', questions: { '0' => { prompt: '' } } } }
+
+        before { create(:question, position:) }
+
+        it 'removes them' do
+          submit
+          expect(position.reload.questions).to be_empty
+        end
+      end
+
+      context 'without questions' do
+        before { create(:question, position:, prompt: 'Old') }
+
+        it 'leaves the questions alone' do
+          submit
+          expect(position.reload.questions.map(&:prompt)).to eq(['Old'])
+        end
+      end
+
+      context 'with an invalid question' do
+        let :attributes do
+          { name: 'Operator', questions: { '1' => { prompt: 'Why?', data_type: 'text' }, '2' => { prompt: 'When?' } } }
+        end
+
+        before { create(:question, position:, prompt: 'Old') }
+
+        it 'does not change the questions' do
+          expect { submit }.not_to(change { position.reload.questions.map(&:prompt) })
+        end
+
+        it 'does not save the other changes' do
+          expect { submit }.not_to(change { position.reload.name })
+        end
+
+        it 'says which question is invalid' do
+          submit
+          expect(flash[:alert]).to eq("Question 2: Response type can't be blank")
         end
 
         it { is_expected.to have_http_status(:unprocessable_content) }

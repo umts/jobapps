@@ -7,3 +7,7 @@
   $asset-path: "@fontsource/public-sans/files"
 );
 @use "pkg:@umts/brand/tom-select";
+
+.sortable-handle {
+  cursor: grab;
+}

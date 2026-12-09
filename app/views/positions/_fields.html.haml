@@ -1,4 +1,4 @@
--# locals: (fields:)
+-# locals: (fields:, questions: nil)
 .mb-3
   = fields.label :name, class: 'form-label'
   = fields.text_field :name, required: true, class: 'form-control'
@@ -17,3 +17,36 @@
   = fields.label :not_hiring_text, class: 'form-label'
   = fields.text_area :not_hiring_text, class: 'form-control'
   .form-text Shown to applicants when the application isn't active. Leave blank to use the default.
+%h2.h5.mt-4 Application
+.mb-3.form-check
+  = fields.check_box :active, class: 'form-check-input'
+  = fields.label :active, 'Accepting applications', class: 'form-check-label'
+.mb-3.form-check
+  = fields.check_box :eeo_enabled, class: 'form-check-input'
+  = fields.label :eeo_enabled, 'Ask for EEO data', class: 'form-check-label'
+.mb-3.form-check
+  = fields.check_box :unavailability_enabled, class: 'form-check-input'
+  = fields.label :unavailability_enabled, 'Ask for unavailability', class: 'form-check-label'
+.mb-3.form-check
+  = fields.check_box :resume_upload_enabled, class: 'form-check-input'
+  = fields.label :resume_upload_enabled, 'Allow resume uploads', class: 'form-check-label'
+.mb-3
+  = fields.label :email, 'Reply-to email', class: 'form-label'
+  = fields.email_field :email, class: 'form-control'
+  .form-text Where applicants' replies to emails about their application go.
+%h2.h5.mt-4 Questions
+.form-text.mb-3
+  Explanations support markdown,
+  = link_to 'see how it works.', markdown_explanation_path
+%div{ data: { controller: 'template' } }
+  = hidden_field_tag 'position[questions][0][prompt]', '', id: nil
+  %div{ data: { controller: 'sortable', template_target: 'append' } }
+    - (questions || fields.object.questions).each.with_index(1) do |question, index|
+      = fields.fields_for :questions, question, index: do |question_fields|
+        = render 'question_fields', fields: question_fields
+  %template{ data: { template_target: 'source' } }
+    = fields.fields_for :questions, Question.new, index: 'INDEX' do |question_fields|
+      = render 'question_fields', fields: question_fields
+  = button_tag type: :button, class: 'btn btn-secondary mb-3', data: { action: 'template#append' } do
+    %i.fa-solid.fa-plus
+    Add question
