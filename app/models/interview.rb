@@ -3,9 +3,7 @@
 class Interview < ApplicationRecord
   belongs_to :user
   belongs_to :application_submission
-  delegate :department,
-           :position,
-           to: :application_submission
+  delegate :position, to: :application_submission
 
   validates :completed, :hired, inclusion: { in: [true, false], message: :true_false }
   validates :location, :scheduled, presence: true
@@ -59,10 +57,10 @@ class Interview < ApplicationRecord
   def resend_confirmation
     return unless saved_change_to_location? || saved_change_to_scheduled?
 
-    JobappsMailer.interview_reschedule(self).deliver_later
+    InterviewsMailer.with(interview: self, user: user).interview_reschedule.deliver_later
   end
 
   def send_confirmation
-    JobappsMailer.interview_confirmation(self).deliver_later
+    InterviewsMailer.with(interview: self, user: user).interview_confirmation.deliver_later
   end
 end

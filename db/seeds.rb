@@ -2,10 +2,9 @@ require 'factory_bot_rails'
 require 'csv'
 
 exit if Rails.env.test?
-FactoryBot.create :user, first_name: 'David', last_name: 'Faulkenberry', staff: true, email: 'dfaulken@umass.edu', admin: true
+FactoryBot.create :user, first_name: 'David', last_name: 'Faulkenberry', email: 'dfaulken@umass.edu', admin: true
 user = FactoryBot.create :user, first_name: 'Justin', last_name: 'Forgue', email: 'jforgue@umass.edu'
-department = FactoryBot.create :department, name: 'Bus'
-position = FactoryBot.create :position, department: department, name: 'Operator'
+position = FactoryBot.create :position, name: 'Operator'
 FactoryBot.create :application_submission,
                   data: [["Bus Application", nil, "heading", 1],
                          [<<~REQS, nil, 'explanation', 81],
@@ -116,7 +115,6 @@ FactoryBot.create :application_submission,
                   user_id: user.id,
                   position_id: position.id
 # create staff members?
-template = FactoryBot.create :application_template, position: position
 ActiveRecord::Base.transaction do
   CSV.parse(<<QUESTIONS, headers: true, col_sep: ';').each do |row|
 number;data_type;prompt;required
@@ -201,11 +199,11 @@ number;data_type;prompt;required
 80;text;What is your race / ethnicity?;false
 81;yes/no;All responses to the previous questions are true and correct to the best of your knowledge.;true
 QUESTIONS
-    attrs = row.to_hash.merge application_template_id: template.id
+    attrs = row.to_hash.merge position_id: position.id
     Question.create! attrs
     # making the min job requirements manually because newlines
   end
-  Question.create!(application_template_id: template.id, number: 2, prompt: <<PROMPT, required: false, data_type: 'explanation')
+  Question.create!(position_id: position.id, number: 2, prompt: <<PROMPT, required: false, data_type: 'explanation')
 Minimum Job Requirements for **Bus Driver**
 
 + You must have at least three semesters remaining as a UMass Student

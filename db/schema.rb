@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_05_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_150000) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -39,16 +39,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_05_190000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "application_drafts", id: :integer, charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
-    t.integer "application_template_id", null: false
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
-    t.integer "user_id", null: false
-    t.string "email"
-    t.index ["application_template_id"], name: "index_application_drafts_on_application_template_id"
-    t.index ["user_id", "application_template_id"], name: "index_application_drafts_on_user_id_and_application_template_id", unique: true
-  end
-
   create_table "application_submissions", id: :integer, charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
     t.text "data", size: :medium, null: false
     t.datetime "created_at", precision: nil
@@ -66,26 +56,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_05_190000) do
     t.text "rejection_message", size: :medium
     t.index ["position_id"], name: "index_application_submissions_on_position_id"
     t.index ["user_id"], name: "index_application_submissions_on_user_id"
-  end
-
-  create_table "application_templates", id: :integer, charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
-    t.integer "position_id", null: false
-    t.boolean "active", default: true, null: false
-    t.string "slug"
-    t.boolean "eeo_enabled", default: true
-    t.string "email"
-    t.boolean "unavailability_enabled", default: false
-    t.boolean "resume_upload_enabled", default: false
-    t.index ["position_id"], name: "index_application_templates_on_position_id", unique: true
-  end
-
-  create_table "departments", id: :integer, charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
-    t.string "name", null: false
-    t.datetime "created_at", precision: nil
-    t.datetime "updated_at", precision: nil
-    t.index ["name"], name: "index_departments_on_name", unique: true
   end
 
   create_table "interviews", id: :integer, charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
@@ -124,14 +94,48 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_05_190000) do
     t.index ["task_name", "status", "created_at"], name: "index_maintenance_tasks_runs"
   end
 
+  create_table "position_drafts", id: :integer, charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
+    t.datetime "created_at", precision: nil
+    t.datetime "updated_at", precision: nil
+    t.integer "user_id", null: false
+    t.string "email"
+    t.string "name", null: false
+    t.string "default_interview_location"
+    t.string "not_hiring_text"
+    t.boolean "active", default: true, null: false
+    t.boolean "eeo_enabled", default: true, null: false
+    t.boolean "unavailability_enabled", default: false, null: false
+    t.boolean "resume_upload_enabled", default: false, null: false
+    t.integer "position_id", null: false
+    t.index ["position_id"], name: "index_position_drafts_on_position_id"
+    t.index ["user_id", "position_id"], name: "index_position_drafts_on_user_id_and_position_id", unique: true
+    t.index ["user_id"], name: "index_position_drafts_on_user_id"
+  end
+
+  create_table "position_managers", charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "position_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.boolean "email", default: true, null: false
+    t.index ["position_id"], name: "index_position_managers_on_position_id"
+    t.index ["user_id", "position_id"], name: "index_position_managers_on_user_id_and_position_id", unique: true
+    t.index ["user_id"], name: "index_position_managers_on_user_id"
+  end
+
   create_table "positions", id: :integer, charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
-    t.integer "department_id", null: false
     t.string "name", null: false
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
     t.string "default_interview_location"
     t.string "not_hiring_text"
-    t.index ["department_id"], name: "index_positions_on_department_id"
+    t.string "slug", null: false
+    t.string "email"
+    t.boolean "active", default: true, null: false
+    t.boolean "eeo_enabled", default: true, null: false
+    t.boolean "unavailability_enabled", default: false, null: false
+    t.boolean "resume_upload_enabled", default: false, null: false
+    t.index ["slug"], name: "index_positions_on_slug", unique: true
   end
 
   create_table "questions", id: :integer, charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
@@ -141,10 +145,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_05_190000) do
     t.integer "number", null: false
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
-    t.integer "application_template_id"
-    t.integer "application_draft_id"
-    t.index ["application_draft_id", "number"], name: "index_questions_on_application_draft_id_and_number", unique: true
-    t.index ["application_template_id", "number"], name: "index_questions_on_application_template_id_and_number", unique: true
+    t.integer "position_draft_id"
+    t.integer "position_id"
+    t.index ["position_draft_id", "number"], name: "index_questions_on_application_draft_id_and_number", unique: true
+    t.index ["position_draft_id"], name: "index_questions_on_position_draft_id"
+    t.index ["position_id", "number"], name: "index_questions_on_position_id_and_number", unique: true
+    t.index ["position_id"], name: "index_questions_on_position_id"
   end
 
   create_table "solid_queue_blocked_executions", charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
@@ -268,16 +274,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_05_190000) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
-  create_table "subscriptions", id: :integer, charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.integer "position_id", null: false
-    t.string "email", null: false
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.index ["position_id", "email"], name: "index_subscriptions_on_position_id_and_email", unique: true
-    t.index ["user_id"], name: "index_subscriptions_on_user_id"
-  end
-
   create_table "unavailabilities", id: :integer, charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
     t.string "sunday"
     t.string "monday"
@@ -297,7 +293,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_05_190000) do
     t.string "last_name", null: false
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
-    t.boolean "staff", default: false, null: false
     t.string "email", null: false
     t.boolean "admin", default: false, null: false
     t.string "entra_uid", null: false
@@ -307,23 +302,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_05_190000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "application_drafts", "application_templates"
-  add_foreign_key "application_drafts", "users"
   add_foreign_key "application_submissions", "positions"
   add_foreign_key "application_submissions", "users"
-  add_foreign_key "application_templates", "positions"
   add_foreign_key "interviews", "application_submissions"
   add_foreign_key "interviews", "users"
-  add_foreign_key "positions", "departments"
-  add_foreign_key "questions", "application_drafts"
-  add_foreign_key "questions", "application_templates"
+  add_foreign_key "position_drafts", "positions"
+  add_foreign_key "position_drafts", "users"
+  add_foreign_key "position_managers", "positions"
+  add_foreign_key "position_managers", "users"
+  add_foreign_key "questions", "position_drafts"
+  add_foreign_key "questions", "positions"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
-  add_foreign_key "subscriptions", "positions"
-  add_foreign_key "subscriptions", "users"
   add_foreign_key "unavailabilities", "application_submissions"
 end

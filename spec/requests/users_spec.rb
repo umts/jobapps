@@ -3,227 +3,57 @@
 require 'rails_helper'
 
 describe 'Users' do
-  shared_context 'with invalid attributes' do
-    let(:attributes) { attributes_for(:user, email: nil, last_name: nil) }
-  end
-
-  shared_examples 'a forbidden user-management request' do |role|
-    context "with #{role} privilege" do
-      before { when_current_user_is role }
-
-      it 'returns forbidden' do
-        submit
-        expect(response).to have_http_status(:forbidden)
-      end
-    end
-  end
-
-  describe 'GET /users/new' do
-    subject(:submit) { get '/users/new' }
-
-    it_behaves_like 'a forbidden user-management request', :staff
-    it_behaves_like 'a forbidden user-management request', :student
-
-    context 'with admin privileges' do
-      before { when_current_user_is :admin }
-
-      it 'returns a successful response' do
-        submit
-        expect(response).to have_http_status(:ok)
-      end
-    end
-  end
-
-  describe 'POST /users' do
-    subject(:submit) { post '/users', params: { user: attributes } }
-
-    let(:attributes) { attributes_for(:user) }
-
-    context 'with admin privileges' do
-      before { when_current_user_is :admin }
-
-      context 'with correct attributes' do
-        it 'creates a user' do
-          expect { submit }.to change(User, :count).by(1)
-        end
-
-        it 'creates user with given attributes' do
-          submit
-          user = User.find_by(entra_uid: attributes[:entra_uid])
-          expect(user).to have_attributes(attributes)
-        end
-
-        it 'redirects to the staff dashboard' do
-          submit
-          expect(response).to redirect_to(staff_dashboard_path)
-        end
-      end
-
-      context 'with invalid attributes' do
-        include_context 'with invalid attributes'
-
-        it 'does not create a user' do
-          expect { submit }.not_to change(User, :count)
-        end
-      end
+  describe 'GET /users.json' do
+    subject(:submit) do
+      get '/users.json', params: { q: query }
+      response
     end
 
-    it_behaves_like 'a forbidden user-management request', :staff
-    it_behaves_like 'a forbidden user-management request', :student
-  end
+    let(:query) { '' }
+    let!(:user) { create(:user, first_name: 'Jane', last_name: 'Doe', email: 'jdoe@example.com') }
 
-  describe 'PATCH /users' do
-    subject(:submit) { patch "/users/#{user.id}", params: { user: attributes } }
+    it { is_expected.to have_http_status(:unauthorized) }
 
-    let(:user) { create(:user) }
-    let(:attributes) { attributes_for(:user) }
+    context 'when logged in as a user who manages nothing' do
+      before { when_current_user_is create(:user) }
 
-    context 'with admin privileges' do
-      before { when_current_user_is :admin }
-
-      context 'with correct attributes' do
-        it 'updates the user with given attributes' do
-          submit
-          expect(user.reload).to have_attributes(attributes)
-        end
-
-        it 'redirects to the staff dashboard' do
-          submit
-          expect(response).to redirect_to(staff_dashboard_path)
-        end
-      end
-
-      context 'with invalid attributes' do
-        include_context 'with invalid attributes'
-
-        it 'does not update the user' do
-          original_attributes = user.attributes.slice('email', 'last_name', 'first_name', 'entra_uid', 'staff')
-          submit
-          expect(user.reload.slice(*original_attributes.keys)).to eq(original_attributes)
-        end
-      end
+      it { is_expected.to have_http_status(:forbidden) }
     end
 
-    it_behaves_like 'a forbidden user-management request', :staff
-    it_behaves_like 'a forbidden user-management request', :student
-  end
-
-  describe 'GET /users/:id/edit' do
-    subject(:submit) { get "/users/#{user.id}/edit" }
-
-    let(:user) { create(:user) }
-
-    context 'with admin privileges' do
+    context 'when logged in as an admin' do
       before { when_current_user_is :admin }
 
-      it 'returns success' do
-        submit
-        expect(response).to have_http_status(:ok)
-      end
+      it { is_expected.to be_successful }
     end
 
-    it_behaves_like 'a forbidden user-management request', :staff
-    it_behaves_like 'a forbidden user-management request', :student
-  end
+    context 'when logged in as a manager' do
+      before { when_current_user_is create(:position_manager).user }
 
-  describe 'DELETE /users/:id' do
-    subject(:submit) { delete "/users/#{user.id}" }
-
-    let(:user) { create(:user) }
-
-    it_behaves_like 'a forbidden user-management request', :staff
-    it_behaves_like 'a forbidden user-management request', :student
-
-    context 'with admin privileges' do
-      before { when_current_user_is :admin }
-
-      it 'destroys the user' do
-        submit
-        expect { user.reload }.to raise_error(ActiveRecord::RecordNotFound)
+      it 'lists users as select options' do
+        expect(submit.parsed_body).to include({ 'text' => 'Jane Doe, jdoe@example.com', 'value' => user.id.to_s })
       end
 
-      it 'redirects to the staff dashboard' do
-        submit
-        expect(response).to redirect_to(staff_dashboard_path)
-      end
+      context 'when searching by name' do
+        let(:query) { 'jane doe' }
 
-      context 'when the user has an application draft' do
-        let!(:draft) { create(:application_draft, user:) }
-
-        it 'destroys the user' do
-          submit
-          expect { user.reload }.to raise_error(ActiveRecord::RecordNotFound)
-        end
-
-        it 'destroys the draft' do
-          submit
-          expect { draft.reload }.to raise_error(ActiveRecord::RecordNotFound)
-        end
-      end
-    end
-  end
-
-  describe 'GET /users/promote' do
-    subject(:submit) { get '/users/promote' }
-
-    it_behaves_like 'a forbidden user-management request', :staff
-    it_behaves_like 'a forbidden user-management request', :student
-
-    context 'with admin privileges' do
-      before { when_current_user_is :admin }
-
-      let!(:user) { create(:user, staff: false) }
-      let!(:staff_user) { create(:user, staff: true) }
-
-      it 'returns a list of users who are not staff' do
-        submit
-        expect(response.body).to include("#{user.first_name} #{user.last_name} #{user.id}")
-      end
-
-      it 'does not include staff users' do
-        submit
-        expect(response.body).not_to include("#{staff_user.first_name} #{staff_user.last_name} #{staff_user.id}")
-      end
-    end
-  end
-
-  describe 'PUT /users/promote_save' do
-    subject(:submit) { put '/users/promote_save', params: { user: selection } }
-
-    let(:selection) { "#{user.first_name} #{user.last_name} #{user.id}" }
-    let(:user) { create(:user, staff: false) }
-
-    it_behaves_like 'a forbidden user-management request', :staff
-    it_behaves_like 'a forbidden user-management request', :student
-
-    context 'with admin privileges' do
-      before { when_current_user_is :admin }
-
-      it 'promotes the user to staff' do
-        submit
-        expect(user.reload.staff).to be true
-      end
-
-      it 'redirects to the promote users page' do
-        submit
-        expect(response).to redirect_to(promote_users_path)
-      end
-
-      context 'with an unknown user' do
-        let(:selection) { 'Unknown User 100000' }
-
-        it 'redirects to the promote users page' do
-          submit
-          expect(response).to redirect_to(promote_users_path)
+        it 'only lists matching users' do
+          expect(submit.parsed_body.pluck('value')).to eq([user.id.to_s])
         end
       end
 
-      context 'with no selected user' do
-        let(:selection) { '' }
+      context 'when searching by email' do
+        let(:query) { 'jdoe@' }
 
-        it 'redirects to the promote users page' do
-          submit
-          expect(response).to redirect_to(promote_users_path)
+        it 'only lists matching users' do
+          expect(submit.parsed_body.pluck('value')).to eq([user.id.to_s])
+        end
+      end
+
+      context 'with lots of users' do
+        before { create_list(:user, 10) }
+
+        it 'lists 10 at most' do
+          expect(submit.parsed_body.size).to eq(10)
         end
       end
     end

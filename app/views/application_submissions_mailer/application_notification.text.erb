@@ -1,0 +1,9 @@
+Hello,
+
+You have received a new application.
+
+<%= render 'application_mailer/details',
+           details: [['Position', @position.name], ['Applicant', @applicant.full_name]] %>
+
+
+
