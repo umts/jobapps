@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 class Question < ApplicationRecord
-  belongs_to :application_template, optional: true
-  belongs_to :application_draft, optional: true
+  belongs_to :position, optional: true
+  belongs_to :position_draft, optional: true
 
   DATA_TYPES = %w[text
                   number
@@ -13,19 +13,19 @@ class Question < ApplicationRecord
                   long-text
                   phone-number].freeze
 
-  validate :belongs_to_application_template_or_draft
+  validate :belongs_to_position_or_draft
 
   validates :data_type,
             :number,
             :prompt,
             presence: true
   validates :required, inclusion: { in: [true, false], message: :true_false }
-  # No questions in one application template with the same number
-  validates :number, uniqueness: { scope: :application_template,
-                                   if: -> { application_template.present? } }
+  # No questions in one position with the same number
+  validates :number, uniqueness: { scope: :position,
+                                   if: -> { position.present? } }
   validates :number,
-            uniqueness: { scope: :application_draft,
-                          if: -> { application_draft.present? } }
+            uniqueness: { scope: :position_draft,
+                          if: -> { position_draft.present? } }
 
   default_scope { order :number }
   scope :not_new, -> { where.not id: nil }
@@ -60,12 +60,10 @@ class Question < ApplicationRecord
 
   private
 
-  # must have app temp or app temp draft, but not both
-  def belongs_to_application_template_or_draft
-    template = application_template
-    draft = application_draft
-    return if template.present? ^ draft.present?
+  # must have position or position draft, but not both
+  def belongs_to_position_or_draft
+    return if position.present? ^ position_draft.present?
 
-    errors.add :base, 'You must specify either an application template or a draft, but not both'
+    errors.add :base, 'You must specify either a position or a draft, but not both'
   end
 end

@@ -33,6 +33,6 @@ class ApplicationSubmissionsMailer < ApplicationMailer
   def mail_applicant
     @user = @application_submission.user
     @position = @application_submission.position
-    mail to: @user.email, reply_to: @position.application_template&.email
+    mail to: @user.email, reply_to: @position.email
   end
 end
