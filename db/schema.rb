@@ -99,16 +99,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_150000) do
     t.datetime "updated_at", precision: nil
     t.integer "user_id", null: false
     t.string "email"
-    t.integer "position_id", null: false
     t.string "name", null: false
     t.string "default_interview_location"
     t.string "not_hiring_text"
     t.boolean "active", default: true, null: false
-    t.boolean "eeo_enabled", default: true
-    t.boolean "unavailability_enabled", default: false
-    t.boolean "resume_upload_enabled", default: false
+    t.boolean "eeo_enabled", default: true, null: false
+    t.boolean "unavailability_enabled", default: false, null: false
+    t.boolean "resume_upload_enabled", default: false, null: false
+    t.integer "position_id", null: false
     t.index ["position_id"], name: "index_position_drafts_on_position_id"
     t.index ["user_id", "position_id"], name: "index_position_drafts_on_user_id_and_position_id", unique: true
+    t.index ["user_id"], name: "index_position_drafts_on_user_id"
   end
 
   create_table "position_managers", charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
@@ -128,11 +129,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_150000) do
     t.datetime "updated_at", precision: nil
     t.string "default_interview_location"
     t.string "not_hiring_text"
-    t.boolean "active", default: true, null: false
-    t.boolean "eeo_enabled", default: true
+    t.string "slug", null: false
     t.string "email"
-    t.boolean "unavailability_enabled", default: false
-    t.boolean "resume_upload_enabled", default: false
+    t.boolean "active", default: true, null: false
+    t.boolean "eeo_enabled", default: true, null: false
+    t.boolean "unavailability_enabled", default: false, null: false
+    t.boolean "resume_upload_enabled", default: false, null: false
+    t.index ["slug"], name: "index_positions_on_slug", unique: true
   end
 
   create_table "questions", id: :integer, charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
@@ -144,8 +147,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_150000) do
     t.datetime "updated_at", precision: nil
     t.integer "position_draft_id"
     t.integer "position_id"
-    t.index ["position_draft_id", "number"], name: "index_questions_on_position_draft_id_and_number", unique: true
+    t.index ["position_draft_id", "number"], name: "index_questions_on_application_draft_id_and_number", unique: true
+    t.index ["position_draft_id"], name: "index_questions_on_position_draft_id"
     t.index ["position_id", "number"], name: "index_questions_on_position_id_and_number", unique: true
+    t.index ["position_id"], name: "index_questions_on_position_id"
   end
 
   create_table "solid_queue_blocked_executions", charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
