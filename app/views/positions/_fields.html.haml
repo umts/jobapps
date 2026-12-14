@@ -10,7 +10,7 @@
   = fields.collection_select :selected_manager_ids,
                              User.where(id: fields.object.selected_manager_ids),
                              :id,
-                             ->(user) { "#{user.full_name} (#{user.entra_upn.presence || 'N/A'})" },
+                             ->(user) { "#{user.name} (#{user.entra_upn.presence || 'N/A'})" },
                              {},
                              multiple: true, class: 'form-select',
                              data: { controller: 'tom-select',

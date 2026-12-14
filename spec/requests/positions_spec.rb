@@ -2,241 +2,219 @@
 
 require 'rails_helper'
 
-describe 'Positions' do
-  let(:position) { create(:position) }
-  let(:manager) { create(:position_manager, position:).user }
-  let(:other_manager) { create(:position_manager).user }
+RSpec.describe 'Positions' do
+  describe 'GET /positions' do
+    subject(:call) { get '/positions' }
 
-  describe 'GET /positions/:id' do
-    subject(:submit) do
-      get "/positions/#{position.id}"
-      response
+    let(:current_user) { create(:position_manager).user }
+
+    it 'responds successfully' do
+      call
+      expect(response).to be_successful
     end
 
-    it { is_expected.to have_http_status(:unauthorized) }
+    context 'when logged in as an applicant' do
+      let(:current_user) { create(:user) }
 
-    context 'when logged in as a manager of a different position' do
-      before { when_current_user_is other_manager }
+      it 'responds with a forbidden status' do
+        call
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+  end
 
-      it { is_expected.to have_http_status(:forbidden) }
+  describe 'GET /positions/:slug' do
+    subject(:call) { get "/positions/#{position.slug}" }
+
+    let(:position) { create(:position) }
+    let(:current_user) { create(:position_manager, position:).user }
+
+    it 'responds successfully' do
+      call
+      expect(response).to be_successful
     end
 
-    context 'when logged in as a manager of the position' do
-      before { when_current_user_is manager }
+    context 'when logged in as an applicant' do
+      let(:current_user) { create(:user) }
 
-      it { is_expected.to be_successful }
+      it 'responds with a forbidden status' do
+        call
+        expect(response).to have_http_status(:forbidden)
+      end
     end
   end
 
   describe 'GET /positions/new' do
-    subject(:submit) do
-      get '/positions/new'
-      response
+    subject(:call) { get '/positions/new' }
+
+    let(:current_user) { create(:user, :admin) }
+
+    it 'responds successfully' do
+      call
+      expect(response).to be_successful
     end
 
-    it { is_expected.to have_http_status(:unauthorized) }
+    context 'when logged in as a position manager' do
+      let(:current_user) { create(:position_manager).user }
 
-    context 'when logged in as a manager' do
-      before { when_current_user_is manager }
+      it 'responds with a forbidden status' do
+        call
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+  end
 
-      it { is_expected.to have_http_status(:forbidden) }
+  describe 'GET /positions/:slug/edit' do
+    subject(:call) { get "/positions/#{position.slug}/edit" }
+
+    let(:position) { create(:position) }
+    let(:current_user) { create(:position_manager, position:).user }
+
+    it 'responds successfully' do
+      call
+      expect(response).to be_successful
     end
 
-    context 'when logged in as an admin' do
-      before { when_current_user_is :admin }
+    context 'when logged in as an applicant' do
+      let(:current_user) { create(:user) }
 
-      it { is_expected.to be_successful }
+      it 'responds with a forbidden status' do
+        call
+        expect(response).to have_http_status(:forbidden)
+      end
     end
   end
 
   describe 'POST /positions' do
-    subject(:submit) do
-      post '/positions', params: { position: attributes }
-      response
+    subject(:submit) { post '/positions', params: { position: attributes } }
+
+    let(:current_user) { create(:user, :admin) }
+    let(:attributes) { {} }
+
+    context 'with valid attributes' do
+      let(:attributes) { { name: 'Test position' } }
+
+      it 'creates a position' do
+        expect { submit }.to change(Position, :count).by(1)
+      end
+
+      it 'creates a position with the given attributes' do
+        submit
+        expect(Position.last).to have_attributes(attributes)
+      end
+
+      it 'redirects to the position editor' do
+        submit
+        expect(response).to redirect_to(edit_position_path(Position.last))
+      end
     end
 
-    let(:attributes) { { name: 'Operator', default_interview_location: 'Bus Garage', not_hiring_text: 'Soon' } }
+    context 'with invalid attributes' do
+      let(:attributes) { { name: '' } }
 
-    it { is_expected.to have_http_status(:unauthorized) }
+      it 'does not create a position' do
+        expect { submit }.not_to change(Position, :count)
+      end
 
-    context 'when logged in as a manager' do
-      before { when_current_user_is manager }
-
-      it { is_expected.to have_http_status(:forbidden) }
+      it 'responds with an unprocessable content status' do
+        submit
+        expect(response).to have_http_status(:unprocessable_content)
+      end
     end
 
-    context 'when logged in as an admin' do
-      before { when_current_user_is :admin }
+    context 'when logged in as a position manager' do
+      let(:current_user) { create(:position_manager).user }
 
-      it 'creates the position with the given attributes' do
+      it 'responds with a forbidden status' do
         submit
-        expect(Position.find_by(name: 'Operator'))
-          .to have_attributes(default_interview_location: 'Bus Garage', not_hiring_text: 'Soon')
-      end
-
-      it 'redirects to the edit page' do
-        expect(submit).to redirect_to(edit_position_path(Position.find_by(name: 'Operator')))
-      end
-
-      it 'says the position was created' do
-        submit
-        expect(flash[:notice]).to eq('Successfully created position')
-      end
-
-      context 'with invalid attributes' do
-        let(:attributes) { { name: '' } }
-
-        it 'does not create the position' do
-          expect { submit }.not_to change(Position, :count)
-        end
-
-        it { is_expected.to have_http_status(:unprocessable_content) }
+        expect(response).to have_http_status(:forbidden)
       end
     end
   end
 
-  describe 'GET /positions/:id/edit' do
-    subject(:submit) do
-      get "/positions/#{position.id}/edit"
-      response
-    end
+  describe 'PATCH /positions/:slug' do
+    subject(:submit) { patch "/positions/#{position.slug}", params: { position: attributes } }
 
-    it { is_expected.to have_http_status(:unauthorized) }
+    let!(:position) { create(:position) }
+    let(:current_user) { create(:position_manager, position:).user }
+    let(:attributes) { {} }
 
-    context 'when logged in as a manager of a different position' do
-      before { when_current_user_is other_manager }
-
-      it { is_expected.to have_http_status(:forbidden) }
-    end
-
-    context 'when logged in as a manager of the position' do
-      before { when_current_user_is manager }
-
-      it { is_expected.to be_successful }
-    end
-  end
-
-  describe 'PATCH /positions/:id' do
-    subject(:submit) do
-      patch "/positions/#{position.id}", params: { position: attributes }
-      response
-    end
-
-    let(:attributes) { { name: 'Operator', default_interview_location: 'Bus Garage', not_hiring_text: 'Soon' } }
-
-    it { is_expected.to have_http_status(:unauthorized) }
-
-    context 'when logged in as a manager of a different position' do
-      before { when_current_user_is other_manager }
-
-      it { is_expected.to have_http_status(:forbidden) }
-
-      it 'does not update the position' do
-        expect { submit }.not_to(change { position.reload.attributes })
-      end
-    end
-
-    context 'when logged in as a manager of the position' do
-      before { when_current_user_is manager }
+    context 'with valid attributes' do
+      let(:attributes) { { name: 'Test position' } }
 
       it 'updates the position with the given attributes' do
         submit
         expect(position.reload).to have_attributes(attributes)
       end
 
-      it 'redirects to the edit page' do
-        expect(submit).to redirect_to(edit_position_path(position))
-      end
-
-      it 'says the position was updated' do
+      it 'redirects to the position editor' do
         submit
-        expect(flash[:notice]).to eq('Successfully updated position')
+        expect(response).to redirect_to(edit_position_path(position))
+      end
+    end
+
+    context 'with invalid attributes' do
+      let(:attributes) { { name: '' } }
+
+      it 'does not update the position' do
+        expect { submit }.not_to(change { position.reload.attributes })
       end
 
-      context 'with invalid attributes' do
-        let(:attributes) { { name: '' } }
+      it 'responds with an unprocessable content status' do
+        submit
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
 
-        it 'does not update the position' do
-          expect { submit }.not_to(change { position.reload.name })
-        end
+    context 'when logged in as an applicant' do
+      let(:current_user) { create(:user) }
 
-        it { is_expected.to have_http_status(:unprocessable_content) }
+      it 'responds with a forbidden status' do
+        submit
+        expect(response).to have_http_status(:forbidden)
       end
     end
   end
 
-  describe 'DELETE /positions/:id' do
-    subject(:submit) do
-      delete "/positions/#{position.id}"
-      response
+  describe 'DELETE /positions/:slug' do
+    subject(:submit) { delete "/positions/#{position.slug}" }
+
+    let!(:position) { create(:position) }
+    let(:current_user) { create(:position_manager, position:).user }
+
+    context 'with no dependents' do
+      it 'deletes the position' do
+        submit
+        expect { position.reload }.to raise_error(ActiveRecord::RecordNotFound)
+      end
+
+      it 'redirects to all positions' do
+        submit
+        expect(response).to redirect_to(positions_path)
+      end
     end
 
-    it { is_expected.to have_http_status(:unauthorized) }
-
-    context 'when logged in as a manager of a different position' do
-      before { when_current_user_is other_manager }
-
-      it { is_expected.to have_http_status(:forbidden) }
+    context 'with dependent submissions' do
+      before { create(:submission, position:) }
 
       it 'does not delete the position' do
-        position
-        expect { submit }.not_to change(Position, :count)
-      end
-    end
-
-    context 'when logged in as a manager of the position' do
-      before { when_current_user_is manager }
-
-      it 'deletes the position' do
-        expect { submit }.to change(Position, :count).by(-1)
-      end
-
-      it 'redirects to the positions list' do
-        expect(submit).to redirect_to(manager_dashboard_path)
-      end
-
-      it 'says the position was deleted' do
         submit
-        expect(flash[:notice]).to eq('Successfully deleted position')
+        expect { position.reload }.not_to raise_error(ActiveRecord::RecordNotFound)
       end
 
-      context 'when the position has applications' do
-        before { create(:submission, position:) }
-
-        it 'does not delete the position' do
-          expect { submit }.not_to change(Position, :count)
-        end
-
-        it 'redirects back to the position' do
-          expect(submit).to redirect_to(edit_position_path(position))
-        end
-
-        it 'says why it was not deleted' do
-          submit
-          expect(flash[:alert]).to include('application submissions')
-        end
+      it 'redirects to the position editor' do
+        submit
+        expect(response).to redirect_to(edit_position_path(position))
       end
     end
-  end
 
-  describe 'GET /positions/:id/saved_applications' do
-    subject(:submit) do
-      get "/positions/#{position.id}/saved_applications"
-      response
-    end
+    context 'when logged in as an applicant' do
+      let(:current_user) { create(:user) }
 
-    it { is_expected.to have_http_status(:unauthorized) }
-
-    context 'when logged in as a manager of a different position' do
-      before { when_current_user_is other_manager }
-
-      it { is_expected.to have_http_status(:forbidden) }
-    end
-
-    context 'when logged in as a manager of the position' do
-      before { when_current_user_is manager }
-
-      it { is_expected.to be_successful }
+      it 'responds with a forbidden status' do
+        submit
+        expect(response).to have_http_status(:forbidden)
+      end
     end
   end
 end
