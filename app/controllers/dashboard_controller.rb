@@ -1,41 +1,24 @@
 # frozen_string_literal: true
 
 class DashboardController < ApplicationController
-  before_action :positions, except: :main
 
   def main
     authorize!
-    if allowed_to?(:staff?, :dashboard)
-      redirect_to staff_dashboard_path
+    if allowed_to?(:manager?, :dashboard)
+      redirect_to manager_dashboard_path
     else
-      redirect_to student_dashboard_path
+      redirect_to applicant_dashboard_path
     end
   end
 
-  def staff
+  def manager
     authorize!
-    @departments = Department.includes :positions
-    @pending_interviews = Interview.pending.group_by(&:position)
-    @pending_records = ApplicationSubmission.where(saved_for_later: false)
-                                            .pending.newest_first
-                                            .group_by(&:position)
-    @saved_records = ApplicationSubmission.where(saved_for_later: true)
-                                          .group_by(&:position)
-    @staff = User.staff
-    @templates = ApplicationTemplate.all.group_by(&:position)
+    @positions = authorized_scope(Position.all).order(:name).page(params[:page])
   end
 
-  def student
+  def applicant
     authorize!
-    return if Current.user.blank?
-
-    @application_submissions = Current.user.application_submissions.group_by(&:position)
-    @interviews = Current.user.interviews
-  end
-
-  private
-
-  def positions
-    @positions = Position.all.group_by(&:department)
+    @positions = Position.order(:name)
+    @applied_position_ids = Current.user.application_submissions.pluck(:position_id)
   end
 end

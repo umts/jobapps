@@ -45,7 +45,7 @@ describe 'previewing an application draft' do
     end
 
     it 'redirects to the staff dashboard' do
-      expect(page).to have_current_path(staff_dashboard_path)
+      expect(page).to have_current_path(manager_dashboard_path)
     end
   end
 

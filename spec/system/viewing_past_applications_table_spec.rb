@@ -14,7 +14,7 @@ describe 'viewing table of past applications' do
     create(:interview, application_submission: record_with_completed_interview, completed: true)
 
     when_current_user_is :staff
-    visit staff_dashboard_path
+    visit manager_dashboard_path
     fill_in 'records_start_date', with: 1.week.ago
     fill_in 'records_end_date', with: 1.week.from_now
     click_button 'List Applications'

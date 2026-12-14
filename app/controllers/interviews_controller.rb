@@ -14,7 +14,7 @@ class InterviewsController < ApplicationController
         @interview.update hired: false,
                           interview_note: params[:interview_note]
       end
-      redirect_to staff_dashboard_path
+      redirect_to manager_dashboard_path
     else
       show_errors @interview
     end
@@ -27,7 +27,7 @@ class InterviewsController < ApplicationController
     if @interview.update scheduled: params[:scheduled],
                          location: params[:location]
       flash[:message] = t('.success')
-      redirect_to staff_dashboard_path
+      redirect_to manager_dashboard_path
     else
       show_errors @interview
     end

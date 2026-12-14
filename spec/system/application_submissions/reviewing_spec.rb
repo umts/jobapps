@@ -13,7 +13,7 @@ describe 'reviewing applications' do
 
   before do
     when_current_user_is :staff
-    visit staff_dashboard_path
+    visit manager_dashboard_path
   end
 
   describe 'pending applications' do
@@ -25,7 +25,7 @@ describe 'reviewing applications' do
 
     it 'redirects to the staff dashboard on declining an interview' do
       click_button 'Decline'
-      expect(page).to have_current_path(staff_dashboard_path)
+      expect(page).to have_current_path(manager_dashboard_path)
     end
 
     it 'informs the user that the applcation is reviewed when declining an interview' do
@@ -94,7 +94,7 @@ describe 'reviewing applications' do
       end
 
       it 'redirects to the staff dashboard' do
-        expect(page).to have_current_path(staff_dashboard_path)
+        expect(page).to have_current_path(manager_dashboard_path)
       end
 
       it 'informs the user that the application is reviewed' do
@@ -127,7 +127,7 @@ describe 'reviewing applications' do
 
       it 'redirects to the staff dashboard' do
         click_button 'Reschedule interview'
-        expect(page).to have_current_path(staff_dashboard_path)
+        expect(page).to have_current_path(manager_dashboard_path)
       end
 
       it 'informs the user of the rescheduling' do

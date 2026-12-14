@@ -33,8 +33,8 @@ Rails.application.routes.draw do
   end
 
   get '/dashboard/main',    to: 'dashboard#main',    as: :main_dashboard
-  get '/dashboard/staff',   to: 'dashboard#staff',   as: :staff_dashboard
-  get '/dashboard/student', to: 'dashboard#student', as: :student_dashboard
+  get '/dashboard/manager',   to: 'dashboard#manager',   as: :manager_dashboard
+  get '/dashboard/applicant', to: 'dashboard#applicant', as: :applicant_dashboard
 
   resources :interviews, only: :show do
     member do

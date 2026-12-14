@@ -13,7 +13,7 @@ describe 'viewing application forms on the staff dashboard' do
 
   before do
     when_current_user_is user
-    visit staff_dashboard_path
+    visit manager_dashboard_path
   end
 
   it 'has links to view applications with drafts' do

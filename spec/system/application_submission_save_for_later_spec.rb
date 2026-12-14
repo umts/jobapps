@@ -11,7 +11,7 @@ describe 'saving and unsaving applications' do
     let!(:record) { create(:application_submission, reviewed: false) }
 
     before do
-      visit staff_dashboard_path
+      visit manager_dashboard_path
       click_link record.user.proper_name, href: application_submission_path(record)
       page.fill_in 'application_submission_note_for_later', with: 'Put him in the brig'
       click_button 'Save'
@@ -34,7 +34,7 @@ describe 'saving and unsaving applications' do
     end
 
     it 'redirects to the dashboard' do
-      expect(page).to have_current_path(staff_dashboard_path)
+      expect(page).to have_current_path(manager_dashboard_path)
     end
 
     it 'moves the application record off the dashboard' do
@@ -61,7 +61,7 @@ describe 'saving and unsaving applications' do
     end
 
     it 'redirects to the dashboard' do
-      expect(page).to have_current_path(staff_dashboard_path)
+      expect(page).to have_current_path(manager_dashboard_path)
     end
 
     it 'indicates there are no saved applications on the dashboard' do

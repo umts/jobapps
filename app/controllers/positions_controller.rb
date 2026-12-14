@@ -4,11 +4,6 @@ class PositionsController < ApplicationController
   before_action :find_position, only: %i[show edit update destroy saved_applications]
   before_action :initialize_position, only: %i[new create]
 
-  def index
-    authorize!
-    @positions = authorized_scope(Position.all).page(params[:page])
-  end
-
   def show
     authorize! @position
   end
@@ -49,7 +44,7 @@ class PositionsController < ApplicationController
     authorize! @position
     if @position.destroy
       flash_success_for(@position)
-      redirect_to positions_path
+      redirect_to manager_dashboard_path
     else
       flash_errors_for(@position)
       redirect_to edit_position_path(@position)

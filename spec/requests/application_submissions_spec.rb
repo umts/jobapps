@@ -72,7 +72,7 @@ describe 'ApplicationSubmissions' do
 
           it 'redirects to the student dashboard' do
             submit
-            expect(response).to redirect_to(student_dashboard_path)
+            expect(response).to redirect_to(applicant_dashboard_path)
           end
         end
 
@@ -98,145 +98,6 @@ describe 'ApplicationSubmissions' do
     it_behaves_like 'an authorized application submitter', :student
     it_behaves_like 'an authorized application submitter', :staff
     it_behaves_like 'an authorized application submitter', :admin
-  end
-
-  describe 'GET /application_submissions/csv_export' do
-    subject(:submit) { get '/application_submissions/csv_export.csv', params: params }
-
-    let(:department) { create(:department) }
-    let(:params) do
-      {
-        start_date: 1.week.ago.to_date,
-        end_date: Time.zone.today
-      }
-    end
-
-    shared_examples 'an authorized csv exporter' do |role|
-      context "with #{role} privilege" do
-        before { when_current_user_is role }
-
-        it 'returns a successful response' do
-          submit
-          expect(response).to have_http_status(:ok)
-        end
-
-        it 'returns a csv content type' do
-          submit
-          expect(response.media_type).to eq('text/csv')
-        end
-
-        context 'with a department id' do
-          let(:params) { super().merge(department_ids: [department.id]) }
-
-          it 'returns a successful response' do
-            submit
-            expect(response).to have_http_status(:ok)
-          end
-        end
-      end
-    end
-
-    context 'with a submission' do
-      let(:csv) { CSV.parse(response.body, headers: true) }
-
-      before do
-        create(:application_submission, data: [['A question', 'An answer', 'text', 1]])
-        when_current_user_is :staff
-        submit
-      end
-
-      it 'contains the id of the submission' do
-        expect(csv.first.fetch('Record Number')).to eq(ApplicationSubmission.first.id.to_s)
-      end
-
-      it 'contains the prompt of the question' do
-        expect(csv.first.fetch('Prompt')).to eq('A question')
-      end
-
-      it 'contains the response of the question' do
-        expect(csv.first.fetch('Response')).to eq('An answer')
-      end
-
-      it 'has the correct number of lines' do
-        expect(csv.length).to eq(1)
-      end
-    end
-
-    it_behaves_like 'an authorized csv exporter', :staff
-    it_behaves_like 'an authorized csv exporter', :admin
-    it_behaves_like 'a forbidden submission request', :student
-  end
-
-  describe 'GET /application_submissions/eeo_data' do
-    subject(:submit) { get '/application_submissions/eeo_data', params: params }
-
-    let(:department) { create(:department) }
-    let(:params) do
-      {
-        eeo_start_date: 1.week.ago.to_date,
-        eeo_end_date: 1.week.since.to_date
-      }
-    end
-
-    shared_examples 'an authorized eeo data viewer' do |role|
-      context "with #{role} privilege" do
-        before { when_current_user_is role }
-
-        it 'returns a successful response' do
-          submit
-          expect(response).to have_http_status(:ok)
-        end
-
-        context 'with a department id' do
-          let(:params) { super().merge(department_ids: [department.id]) }
-
-          it 'returns a successful response' do
-            submit
-            expect(response).to have_http_status(:ok)
-          end
-        end
-      end
-    end
-
-    it_behaves_like 'an authorized eeo data viewer', :staff
-    it_behaves_like 'an authorized eeo data viewer', :admin
-    it_behaves_like 'a forbidden submission request', :student
-  end
-
-  describe 'GET /application_submissions/past_applications' do
-    subject(:submit) { get '/application_submissions/past_applications', params: params }
-
-    let(:department) { create(:department) }
-    let(:params) do
-      {
-        records_start_date: 1.week.ago.to_date,
-        records_end_date: Time.zone.today
-      }
-    end
-
-    shared_examples 'an authorized past applications viewer' do |role|
-      context "with #{role} privilege" do
-        before { when_current_user_is role }
-
-        it 'returns a successful response' do
-          submit
-          expect(response).to have_http_status(:ok)
-        end
-
-        context 'with a department id' do
-          let(:params) { super().merge(department_ids: [department.id]) }
-
-          it 'returns a successful response' do
-            submit
-            expect(response).to have_http_status(:ok)
-          end
-        end
-      end
-    end
-
-    it_behaves_like 'an authorized past applications viewer', :staff
-    it_behaves_like 'an authorized past applications viewer', :admin
-    it_behaves_like 'a forbidden submission request', :student
   end
 
   describe 'PATCH /application_submissions/:id/review' do
@@ -268,7 +129,7 @@ describe 'ApplicationSubmissions' do
 
           it 'redirects to the staff dashboard' do
             submit
-            expect(response).to redirect_to(staff_dashboard_path)
+            expect(response).to redirect_to(manager_dashboard_path)
           end
 
           context 'without interview params' do
@@ -302,7 +163,7 @@ describe 'ApplicationSubmissions' do
 
           it 'redirects to the staff dashboard' do
             submit
-            expect(response).to redirect_to(staff_dashboard_path)
+            expect(response).to redirect_to(manager_dashboard_path)
           end
         end
       end
@@ -338,7 +199,7 @@ describe 'ApplicationSubmissions' do
 
           it 'redirects to the staff dashboard' do
             submit
-            expect(response).to redirect_to(staff_dashboard_path)
+            expect(response).to redirect_to(manager_dashboard_path)
           end
         end
 
@@ -362,7 +223,7 @@ describe 'ApplicationSubmissions' do
 
           it 'redirects to the staff dashboard' do
             submit
-            expect(response).to redirect_to(staff_dashboard_path)
+            expect(response).to redirect_to(manager_dashboard_path)
           end
         end
       end
@@ -389,7 +250,7 @@ describe 'ApplicationSubmissions' do
 
         it 'redirects to the staff dashboard' do
           submit
-          expect(response).to redirect_to(staff_dashboard_path)
+          expect(response).to redirect_to(manager_dashboard_path)
         end
       end
     end

@@ -21,7 +21,7 @@ class ApplicationSubmissionsController < ApplicationController
       record = create_record
       record.email_subscribers applicant: Current.user
       flash[:message] = t('.success')
-      redirect_to student_dashboard_path
+      redirect_to applicant_dashboard_path
     else
       show_errors Current.user
     end
@@ -61,7 +61,7 @@ class ApplicationSubmissionsController < ApplicationController
       @record.deny
     end
     flash[:message] = t('.success')
-    redirect_to staff_dashboard_path
+    redirect_to manager_dashboard_path
   end
 
   def toggle_saved_for_later
@@ -71,13 +71,13 @@ class ApplicationSubmissionsController < ApplicationController
     else
       flash[:errors] = @record.errors.full_messages
     end
-    redirect_to staff_dashboard_path
+    redirect_to manager_dashboard_path
   end
 
   def unreject
     authorize! @record
     @record.move_to_dashboard
-    redirect_to staff_dashboard_path
+    redirect_to manager_dashboard_path
   end
 
   private
