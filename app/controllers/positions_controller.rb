@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class PositionsController < ApplicationController
-  before_action :find_position, only: %i[show edit update destroy saved_applications]
+  before_action :find_position, only: %i[show edit update destroy]
   before_action :initialize_position, only: %i[new create]
 
   def index
@@ -60,11 +60,6 @@ class PositionsController < ApplicationController
     authorize!
     @application_submissions = Current.user.application_submissions.joins(:position).order('positions.name')
     @positions = Position.active.where.not(id: @application_submissions.select(:position_id)).order(:name)
-  end
-
-  def saved_applications
-    authorize! @position
-    @saved = @position.application_submissions.where(saved_for_later: true).order(:created_at)
   end
 
   private
