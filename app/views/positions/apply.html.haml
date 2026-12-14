@@ -9,10 +9,8 @@
             .list-group-item.d-flex.justify-content-between.align-items-center
               %span= position.name
               %span
-                - if @applied_position_ids.include?(position.id)
-                  = link_to 'View your application', '#', class: 'me-3'
+                = link_to 'View your application', '#', class: 'me-3' if @applied_position_ids.include?(position.id)
                 = link_to 'Start application', '#'
       - else
         .card-body
           No positions available
-

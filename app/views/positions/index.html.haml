@@ -2,7 +2,7 @@
 = render layout: 'layouts/positions', locals: { nav_item: 'manage' } do
   .mb-3
     = render layout: 'umts/brand/card' do |card|
-      - card.heading 'Manage Positions'
+      - card.heading 'Manage'
       - card.nav_items do
         - if allowed_to?(:new?, Position)
           = link_to new_position_path, class: 'nav-link' do
@@ -17,5 +17,3 @@
           .card-body
             No positions found
   = paginate @positions
-
-

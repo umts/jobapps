@@ -4,6 +4,11 @@ class PositionsController < ApplicationController
   before_action :find_position, only: %i[show edit update destroy saved_applications]
   before_action :initialize_position, only: %i[new create]
 
+  def index
+    authorize!
+    @positions = authorized_scope(Position.all).order(:name).page(params[:page])
+  end
+
   def show
     authorize! @position
   end
@@ -49,6 +54,12 @@ class PositionsController < ApplicationController
       flash_errors_for(@position)
       redirect_to edit_position_path(@position)
     end
+  end
+
+  def apply
+    authorize!
+    @positions = Position.order(:name)
+    @applied_position_ids = Current.user.application_submissions.pluck(:position_id)
   end
 
   def saved_applications

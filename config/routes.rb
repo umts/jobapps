@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  root 'dashboard#main'
+  root 'positions#apply'
 
   get '/up' => 'rails/health#show', as: :rails_health_check
 
@@ -31,10 +31,6 @@ Rails.application.routes.draw do
       get  :print
     end
   end
-
-  get '/dashboard/main',    to: 'dashboard#main',    as: :main_dashboard
-  get '/dashboard/manager',   to: 'dashboard#manager',   as: :manager_dashboard
-  get '/dashboard/applicant', to: 'dashboard#applicant', as: :applicant_dashboard
 
   resources :interviews, only: :show do
     member do

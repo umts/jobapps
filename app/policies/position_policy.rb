@@ -9,5 +9,9 @@ class PositionPolicy < ApplicationPolicy
 
   def manage? = manager_of?(record)
 
+  def index? = user&.position_managers.present?
+
   def create? = false
+
+  def apply? = logged_in?
 end
