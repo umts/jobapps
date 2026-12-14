@@ -6,7 +6,7 @@ class PositionsController < ApplicationController
 
   def index
     authorize!
-    @positions = authorized_scope(Position.all).page(params[:page])
+    @positions = authorized_scope(Position.all).order(:name).page(params[:page])
   end
 
   def show
@@ -49,11 +49,17 @@ class PositionsController < ApplicationController
     authorize! @position
     if @position.destroy
       flash_success_for(@position)
-      redirect_to positions_path
+      redirect_to manager_dashboard_path
     else
       flash_errors_for(@position)
       redirect_to edit_position_path(@position)
     end
+  end
+
+  def apply
+    authorize!
+    @application_submissions = Current.user.application_submissions.joins(:position).order('positions.name')
+    @positions = Position.active.where.not(id: @application_submissions.select(:position_id)).order(:name)
   end
 
   def saved_applications

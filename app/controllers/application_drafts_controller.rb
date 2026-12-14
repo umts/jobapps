@@ -37,14 +37,14 @@ class ApplicationDraftsController < ApplicationController
     authorize! @draft
     @draft.destroy
     flash[:message] = t('.success')
-    redirect_to staff_dashboard_url
+    redirect_to manager_dashboard_url
   end
 
   def update_application_template
     authorize! @draft
     @draft.update_application_template!
     flash[:message] = t('.success')
-    redirect_to staff_dashboard_url
+    redirect_to manager_dashboard_url
   end
 
   private

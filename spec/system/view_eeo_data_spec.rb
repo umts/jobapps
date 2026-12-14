@@ -14,7 +14,7 @@ describe 'viewing eeo data page' do
 
   before do
     when_current_user_is :staff
-    visit staff_dashboard_path
+    visit manager_dashboard_path
     fill_in 'eeo_start_date', with: 1.week.ago
     fill_in 'eeo_end_date', with: 1.week.from_now
     click_button 'List EEO data'

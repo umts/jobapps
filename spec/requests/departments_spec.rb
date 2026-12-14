@@ -59,7 +59,7 @@ describe 'Departments' do
 
             it 'redirects to the staff dashboard' do
               submit
-              expect(response).to redirect_to(staff_dashboard_path)
+              expect(response).to redirect_to(manager_dashboard_path)
             end
           end
 
@@ -130,7 +130,7 @@ describe 'Departments' do
 
             it 'redirects to the staff dashboard' do
               submit
-              expect(response).to redirect_to(staff_dashboard_path)
+              expect(response).to redirect_to(manager_dashboard_path)
             end
           end
 
@@ -170,7 +170,7 @@ describe 'Departments' do
 
           it 'redirects to the staff dashboard' do
             submit
-            expect(response).to redirect_to(staff_dashboard_path)
+            expect(response).to redirect_to(manager_dashboard_path)
           end
         end
       end

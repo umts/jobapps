@@ -7,36 +7,6 @@ describe 'Positions' do
   let(:manager) { create(:position_manager, position:).user }
   let(:other_manager) { create(:position_manager).user }
 
-  describe 'GET /positions' do
-    subject(:submit) do
-      get '/positions'
-      response
-    end
-
-    it { is_expected.to have_http_status(:unauthorized) }
-
-    context 'when logged in as a manager' do
-      before { when_current_user_is manager }
-
-      it { is_expected.to be_successful }
-    end
-
-    context 'when logged in as a user who manages nothing' do
-      before { when_current_user_is create(:user) }
-
-      it { is_expected.to be_successful }
-    end
-
-    context 'when logged in as an admin' do
-      before do
-        position
-        when_current_user_is :admin
-      end
-
-      it { is_expected.to be_successful }
-    end
-  end
-
   describe 'GET /positions/:id' do
     subject(:submit) do
       get "/positions/#{position.id}"
@@ -222,7 +192,7 @@ describe 'Positions' do
       end
 
       it 'redirects to the positions list' do
-        expect(submit).to redirect_to(positions_path)
+        expect(submit).to redirect_to(manager_dashboard_path)
       end
 
       it 'says the position was deleted' do

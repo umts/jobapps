@@ -1,0 +1,20 @@
+- content_for :title, 'Apply'
+.mb-3
+  = render layout: 'umts/brand/card' do |card|
+    - card.heading 'Open Positions'
+    - card.body do
+      - if @positions.present?
+        .list-group.list-group-flush
+          - @positions.each do |position|
+            = link_to position.name, '#', class: 'list-group-item list-group-item action'
+      - else
+        .card-body
+          No open positions available
+- if @application_submissions.present?
+  .mb-3
+    = render layout: 'umts/brand/card' do |card|
+      - card.heading 'Past Applications'
+      - card.body do
+        .list-group.list-group-flush
+          - @application_submissions.each do |submission|
+            = link_to submission.position.name, '#', class: 'list-group-item list-group-item-action'

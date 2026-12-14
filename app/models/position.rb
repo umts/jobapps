@@ -17,6 +17,8 @@ class Position < ApplicationRecord
   validates :name, presence: true
   validates :active, inclusion: { in: [true, false] }
 
+  scope :active, -> { where active: true }
+
   def create_draft(user)
     return false if draft_belonging_to?(user)
 

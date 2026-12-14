@@ -14,7 +14,7 @@ describe 'filling out an application' do
 
   it 'redirects to the student dashboard' do
     click_on 'Submit application'
-    expect(page).to have_current_path(student_dashboard_path)
+    expect(page).to have_current_path(applicant_dashboard_path)
   end
 
   it 'renders the application receipt flash message' do

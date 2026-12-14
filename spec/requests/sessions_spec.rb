@@ -181,12 +181,12 @@ describe 'Sessions' do
 
     context 'when an origin was recorded' do
       before do
-        Rails.application.env_config['omniauth.origin'] = student_dashboard_path
+        Rails.application.env_config['omniauth.origin'] = applicant_dashboard_path
       end
 
       it 'redirects back to the origin' do
         call
-        expect(response).to redirect_to(student_dashboard_path)
+        expect(response).to redirect_to(applicant_dashboard_path)
       end
     end
   end

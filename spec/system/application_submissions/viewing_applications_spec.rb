@@ -7,7 +7,7 @@ describe 'viewing job applications individually' do
     before do
       create(:position)
       when_current_user_is :staff
-      visit staff_dashboard_path
+      visit manager_dashboard_path
     end
 
     it 'lets the user know there are no pending applications' do
