@@ -3,6 +3,17 @@
 require 'rails_helper'
 
 RSpec.describe 'Positions' do
+  describe 'GET /' do
+    subject(:call) { get '/' }
+
+    let(:current_user) { create(:user) }
+
+    it 'responds successfully' do
+      call
+      expect(response).to be_successful
+    end
+  end
+
   describe 'GET /positions' do
     subject(:call) { get '/positions' }
 
