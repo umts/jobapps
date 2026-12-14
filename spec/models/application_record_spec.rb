@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-describe ApplicationRecord do
+RSpec.describe ApplicationRecord do
   describe '.fuzzy_match' do
     subject(:call) { User.fuzzy_match(query, :first_name, :last_name, :email) }
 
