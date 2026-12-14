@@ -201,7 +201,7 @@ describe 'Positions' do
       end
 
       context 'when the position has applications' do
-        before { create(:application_submission, position:) }
+        before { create(:submission, position:) }
 
         it 'does not delete the position' do
           expect { submit }.not_to change(Position, :count)

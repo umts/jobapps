@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-class ApplicationSubmissionsMailer < ApplicationMailer
+class SubmissionsMailer < ApplicationMailer
   def application_denial
-    @application_submission = params[:application_submission]
+    @submission = params[:submission]
     mail_applicant
   end
 
   def send_note_for_later
-    @application_submission = params[:application_submission]
+    @submission = params[:submission]
     mail_applicant
   end
 
@@ -19,20 +19,20 @@ class ApplicationSubmissionsMailer < ApplicationMailer
   end
 
   def saved_application_notification
-    @application_submission = params[:application_submission]
-    mail to: @application_submission.email_to_notify
+    @submission = params[:submission]
+    mail to: @submission.email_to_notify
   end
 
   def saved_applications_notification
-    @applications_by_position = params[:application_submissions].group_by(&:position)
+    @applications_by_position = params[:submissions].group_by(&:position)
     mail to: params[:email]
   end
 
   private
 
   def mail_applicant
-    @user = @application_submission.user
-    @position = @application_submission.position
+    @user = @submission.user
+    @position = @submission.position
     mail to: @user.email, reply_to: @position.email
   end
 end

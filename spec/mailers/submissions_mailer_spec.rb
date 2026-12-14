@@ -2,16 +2,16 @@
 
 require 'rails_helper'
 
-describe ApplicationSubmissionsMailer do
+describe SubmissionsMailer do
   let(:from) { 'transit-it@admin.umass.edu' }
 
   describe '.application_denial' do
-    subject(:output) { described_class.with(application_submission: application_submission).application_denial }
+    subject(:output) { described_class.with(submission: submission).application_denial }
 
     let(:position) { create(:position, email: 'steve@sharklazers.com') }
 
-    let :application_submission do
-      create(:application_submission, staff_note: 'note', position:)
+    let :submission do
+      create(:submission, staff_note: 'note', position:)
     end
 
     it 'emails from the default address' do
@@ -19,7 +19,7 @@ describe ApplicationSubmissionsMailer do
     end
 
     it 'emails to the applicant' do
-      expect(output.to).to eq([application_submission.user.email])
+      expect(output.to).to eq([submission.user.email])
     end
 
     it 'has a subject of application denial' do
@@ -32,18 +32,18 @@ describe ApplicationSubmissionsMailer do
 
     context 'when a rejection message exists' do
       before do
-        application_submission.update rejection_message: 'You like dags?'
+        submission.update rejection_message: 'You like dags?'
       end
 
       it 'includes a reason for application denial' do
-        expect(output.body.encoded).to include(application_submission.rejection_message)
+        expect(output.body.encoded).to include(submission.rejection_message)
       end
     end
 
     context 'when a rejection message does not exist' do
       it 'does not include a reason for application denial' do
         message = 'Your application to the ' \
-                  "#{application_submission.position.name} position has been denied."
+                  "#{submission.position.name} position has been denied."
         expect(output.body.encoded).to include(message)
       end
     end
@@ -78,12 +78,12 @@ describe ApplicationSubmissionsMailer do
   end
 
   describe '.send_note_for_later' do
-    subject(:output) { described_class.with(application_submission: record).send_note_for_later }
+    subject(:output) { described_class.with(submission: record).send_note_for_later }
 
     let :record do
-      create(:application_submission, saved_for_later: true,
-                                      note_for_later: 'We need you to grow up a little',
-                                      position: create(:position, email: 'steve@sharklazers.com'))
+      create(:submission, saved_for_later: true,
+                          note_for_later: 'We need you to grow up a little',
+                          position: create(:position, email: 'steve@sharklazers.com'))
     end
 
     it 'emails from the default address' do
@@ -108,9 +108,9 @@ describe ApplicationSubmissionsMailer do
   end
 
   describe '.saved_application_notification' do
-    subject(:output) { described_class.with(application_submission: record).saved_application_notification }
+    subject(:output) { described_class.with(submission: record).saved_application_notification }
 
-    let(:record) { create(:application_submission, email_to_notify: 'foo@example.com') }
+    let(:record) { create(:submission, email_to_notify: 'foo@example.com') }
 
     it 'emails to the email_to_notify value' do
       expect(output.to).to eq(['foo@example.com'])
@@ -140,14 +140,14 @@ describe ApplicationSubmissionsMailer do
 
   describe '.saved_applications_notification' do
     subject :output do
-      described_class.with(application_submissions: records, email: email).saved_applications_notification
+      described_class.with(submissions: records, email: email).saved_applications_notification
     end
 
     let(:position) { create(:position) }
     let :records do
       [
-        create(:application_submission, position:, note_for_later: 'This note is for later.'),
-        create(:application_submission, position:)
+        create(:submission, position:, note_for_later: 'This note is for later.'),
+        create(:submission, position:)
       ]
     end
 

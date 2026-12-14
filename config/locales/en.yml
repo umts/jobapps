@@ -42,7 +42,7 @@ en:
       success: Your draft has been discarded.
     update_application_template:
       success: Application has been updated and is now live. Draft has been discarded.
-  application_submissions:
+  submissions:
     create:
       success: Your application has been submitted. Thank you!
     review:
@@ -67,7 +67,7 @@ en:
       success: Interview marked as completed.
     reschedule:
       success: Interview has been rescheduled.
-  application_submissions_mailer:
+  submissions_mailer:
     application_denial:
       subject: Application Denial
     application_notification:

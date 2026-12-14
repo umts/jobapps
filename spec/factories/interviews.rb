@@ -2,7 +2,7 @@
 
 FactoryBot.define do
   factory :interview do
-    application_submission
+    submission
     user
     completed { false }
     hired { false }

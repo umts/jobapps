@@ -2,7 +2,7 @@
 
 class User < ApplicationRecord
   has_many :interviews, dependent: :destroy
-  has_many :application_submissions, dependent: :destroy
+  has_many :submissions, dependent: :destroy
   has_many :position_drafts, dependent: :destroy
   has_many :position_managers, dependent: :destroy
 
@@ -29,6 +29,6 @@ class User < ApplicationRecord
   end
 
   def old_applications(position)
-    application_submissions.where(position_id: position.id)
+    submissions.where(position_id: position.id)
   end
 end

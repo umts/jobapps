@@ -11,8 +11,8 @@ describe InterviewsMailer do
     let(:position) { create(:position, email: 'steve@sharklazers.com') }
 
     let :interview do
-      application_submission = create(:application_submission, staff_note: 'note', position:)
-      create(:interview, application_submission:)
+      submission = create(:submission, staff_note: 'note', position:)
+      create(:interview, submission:)
     end
 
     it 'emails from the default address' do
@@ -42,8 +42,8 @@ describe InterviewsMailer do
     let(:position) { create(:position, email: 'steve@sharklazers.com') }
 
     let :interview do
-      application_submission = create(:application_submission, staff_note: 'note', position:)
-      create(:interview, application_submission:)
+      submission = create(:submission, staff_note: 'note', position:)
+      create(:interview, submission:)
     end
 
     it 'emails from the default address' do

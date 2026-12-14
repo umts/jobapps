@@ -4,7 +4,7 @@ require 'prawn'
 require 'prawn/table'
 
 class PrintRecordPdf
-  include ApplicationSubmissionHelper
+  include SubmissionHelper
   include Prawn::View
 
   def initialize(record)

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class ApplicationSubmission < ApplicationRecord
+class Submission < ApplicationRecord
   include Routable
 
   belongs_to :user
@@ -25,11 +25,11 @@ class ApplicationSubmission < ApplicationRecord
 
   scope :hire_count, lambda {
     joins(:interview)
-      .where(interviews: { application_submission_id: ids, hired: true }).count
+      .where(interviews: { submission_id: ids, hired: true }).count
   }
   scope :interview_count, lambda {
     joins(:interview)
-      .where(interviews: { application_submission_id: ids }).count
+      .where(interviews: { submission_id: ids }).count
   }
   scope :newest_first, -> { order created_at: :desc }
   scope :pending, -> { where reviewed: false }
@@ -48,12 +48,12 @@ class ApplicationSubmission < ApplicationRecord
 
   before_save do
     if saved_for_later_changed? && saved_for_later? && mail_note_for_later
-      ApplicationSubmissionsMailer.with(application_submission: self).send_note_for_later.deliver_later
+      SubmissionsMailer.with(submission: self).send_note_for_later.deliver_later
     end
   end
   def email_subscribers(applicant:)
-    ApplicationSubmissionsMailer.with(position: position,
-                                      applicant: applicant).application_notification.deliver_later
+    SubmissionsMailer.with(position: position,
+                           applicant: applicant).application_notification.deliver_later
   end
 
   def questions_hash
@@ -65,8 +65,8 @@ class ApplicationSubmission < ApplicationRecord
   def deny
     return unless notify_of_denial
 
-    ApplicationSubmissionsMailer.with(application_submission: self)
-                                .application_denial.deliver_later
+    SubmissionsMailer.with(submission: self)
+                     .application_denial.deliver_later
   end
 
   def move_to_dashboard
@@ -89,7 +89,7 @@ class ApplicationSubmission < ApplicationRecord
                     .where.not(email_to_notify: [nil, ''])
     if email_records.one?
       record = email_records.first
-      ApplicationSubmissionsMailer.with(application_submission: record).saved_application_notification.deliver_later
+      SubmissionsMailer.with(submission: record).saved_application_notification.deliver_later
     elsif email_records.many?
       send_notification_emails! email_records
     end
@@ -151,8 +151,8 @@ class ApplicationSubmission < ApplicationRecord
   def self.send_notification_emails!(records)
     records_by_email = records.includes(:position).group_by(&:email_to_notify)
     records_by_email.each_pair do |address, email_records|
-      ApplicationSubmissionsMailer.with(application_submissions: email_records,
-                                        email: address).saved_applications_notification.deliver_later
+      SubmissionsMailer.with(submissions: email_records,
+                             email: address).saved_applications_notification.deliver_later
     end
   end
 end

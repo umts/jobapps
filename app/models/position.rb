@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Position < ApplicationRecord
-  has_many :application_submissions, dependent: :restrict_with_error
+  has_many :submissions, dependent: :restrict_with_error
   has_many :drafts, class_name: 'PositionDraft',
                     dependent: :destroy,
                     inverse_of: :position
@@ -9,7 +9,7 @@ class Position < ApplicationRecord
   has_many :questions, dependent: :destroy
   has_many :users, through: :position_managers
 
-  has_many :interviews, through: :application_submissions
+  has_many :interviews, through: :submissions
   has_many :managers, through: :position_managers, source: :user
   accepts_nested_attributes_for :position_managers, allow_destroy: true
   accepts_nested_attributes_for :questions

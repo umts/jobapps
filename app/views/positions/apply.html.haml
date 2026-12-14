@@ -10,11 +10,11 @@
       - else
         .card-body
           No open positions available
-- if @application_submissions.present?
+- if @submissions.present?
   .mb-3
     = render layout: 'umts/brand/card' do |card|
       - card.heading 'Past Applications'
       - card.body do
         .list-group.list-group-flush
-          - @application_submissions.each do |submission|
+          - @submissions.each do |submission|
             = link_to submission.position.name, '#', class: 'list-group-item list-group-item-action'

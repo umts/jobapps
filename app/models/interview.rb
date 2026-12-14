@@ -2,20 +2,20 @@
 
 class Interview < ApplicationRecord
   belongs_to :user
-  belongs_to :application_submission
-  delegate :position, to: :application_submission
+  belongs_to :submission
+  delegate :position, to: :submission
 
   validates :completed, :hired, inclusion: { in: [true, false], message: :true_false }
   validates :location, :scheduled, presence: true
-  validates :application_submission_id, uniqueness: true
+  validates :submission_id, uniqueness: true
 
   after_create :send_confirmation
   after_update :resend_confirmation
 
   default_scope { order :scheduled }
   scope :pending, lambda {
-                    joins(:application_submission).where(interviews: { completed: false },
-                                                         application_submission: { saved_for_later: false })
+                    joins(:submission).where(interviews: { completed: false },
+                                             submission: { saved_for_later: false })
                   }
 
   def calendar_title
@@ -32,7 +32,7 @@ class Interview < ApplicationRecord
 
       event = Icalendar::Event.new.tap do |e|
         e.dtstart = scheduled.to_fs :ical
-        e.description = application_submission.url
+        e.description = submission.url
         e.summary = calendar_title
         e.uid = "INTERVIEW#{id}@UMASS_TRANSIT//JOBAPPS"
         e.dtstamp = created_at.to_fs :ical

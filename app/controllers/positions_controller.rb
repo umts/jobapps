@@ -58,8 +58,8 @@ class PositionsController < ApplicationController
 
   def apply
     authorize!
-    @application_submissions = Current.user.application_submissions.joins(:position).order('positions.name')
-    @positions = Position.active.where.not(id: @application_submissions.select(:position_id)).order(:name)
+    @submissions = Current.user.submissions.joins(:position).order('positions.name')
+    @positions = Position.active.where.not(id: @submissions.select(:position_id)).order(:name)
   end
 
   private
