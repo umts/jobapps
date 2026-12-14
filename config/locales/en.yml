@@ -35,6 +35,7 @@ en:
   errors:
     messages:
       is_not_a_valid_email: is not a valid email
+      or_draft_must_be_provided: or draft must be provided (but not both)
   submissions_mailer:
     application_denial:
       subject: Application Denial
