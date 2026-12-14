@@ -199,7 +199,7 @@ RSpec.describe 'Positions' do
 
       it 'does not delete the position' do
         submit
-        expect { position.reload }.not_to raise_error(ActiveRecord::RecordNotFound)
+        expect { position.reload }.not_to raise_error
       end
 
       it 'redirects to the position editor' do
