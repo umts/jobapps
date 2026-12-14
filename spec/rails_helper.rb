@@ -24,6 +24,10 @@ RSpec.configure do |config|
   config.include ActiveSupport::Testing::TimeHelpers
   config.include FactoryBot::Syntax::Methods
 
+  config.before do
+    Faker::UniqueGenerator.clear
+  end
+
   config.before :each, type: :system do
     driven_by :rack_test
   end
