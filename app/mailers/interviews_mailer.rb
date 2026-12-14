@@ -4,14 +4,12 @@ class InterviewsMailer < ApplicationMailer
   def interview_confirmation
     @interview = params[:interview]
     @user = @interview.user
-    template = @interview.application_submission.position.application_template
-    mail to: @user.email, reply_to: template&.email
+    mail to: @user.email, reply_to: @interview.application_submission.position.email
   end
 
   def interview_reschedule
     @interview = params[:interview]
     @user = @interview.user
-    template = @interview.application_submission.position.application_template
-    mail to: @user.email, reply_to: template&.email
+    mail to: @user.email, reply_to: @interview.application_submission.position.email
   end
 end

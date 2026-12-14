@@ -5,26 +5,26 @@ require 'rails_helper'
 
 describe Question do
   describe 'validations' do
-    let(:draft) { create(:application_draft) }
-    let(:template) { create(:application_template) }
+    let(:draft) { create(:position_draft) }
+    let(:position) { create(:position) }
 
-    it 'does not permit a question to belong to neither a draft or a template' do
-      question = build(:question, application_draft: nil, application_template: nil)
+    it 'does not permit a question to belong to neither a draft or a position' do
+      question = build(:question, position_draft: nil, position: nil)
       expect(question).not_to be_valid
     end
 
     it 'allows a question belonging only to a draft' do
-      question = build(:question, application_draft: draft, application_template: nil)
+      question = build(:question, position_draft: draft, position: nil)
       expect(question).to be_valid
     end
 
-    it 'allows a question belonging only to a template' do
-      question = build(:question, application_draft: nil, application_template: template)
+    it 'allows a question belonging only to a position' do
+      question = build(:question, position_draft: nil, position:)
       expect(question).to be_valid
     end
 
-    it 'does not permit a question beloning to both a draft and a template' do
-      question = build(:question, application_draft: draft, application_template: template)
+    it 'does not permit a question beloning to both a draft and a position' do
+      question = build(:question, position_draft: draft, position:)
       expect(question).not_to be_valid
     end
   end

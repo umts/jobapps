@@ -51,6 +51,8 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :users, only: :index
+
   get 'markdown/explanation'
   post 'markdown/explanation'
 end

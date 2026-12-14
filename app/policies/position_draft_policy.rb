@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
-class ApplicationTemplatePolicy < ApplicationPolicy
+class PositionDraftPolicy < ApplicationPolicy
   def manage? = allowed_to?(:manage?, record.position)
 end

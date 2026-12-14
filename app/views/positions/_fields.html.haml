@@ -6,6 +6,14 @@
   = fields.label :default_interview_location, class: 'form-label'
   = fields.text_field :default_interview_location, class: 'form-control'
 .mb-3
+  = fields.label :selected_manager_ids, 'Managers', class: 'form-label'
+  = fields.collection_select :selected_manager_ids, User.where(id: fields.object.selected_manager_ids), :id,
+                             :name_and_email, {},
+                             multiple: true, class: 'form-select',
+                             data: { controller: 'tom-select',
+                                     'tom-select-search': true,
+                                     'tom-select-remote': users_path(format: :json) }
+.mb-3
   = fields.label :not_hiring_text, class: 'form-label'
   = fields.text_area :not_hiring_text, class: 'form-control'
   .form-text Shown to applicants when the application isn't active. Leave blank to use the default.
