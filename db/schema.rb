@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_174647) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_184557) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -116,6 +116,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_174647) do
     t.boolean "eeo_enabled", default: true, null: false
     t.boolean "unavailability_enabled", default: false, null: false
     t.boolean "resume_upload_enabled", default: false, null: false
+    t.index ["name"], name: "index_positions_on_name", unique: true
     t.index ["slug"], name: "index_positions_on_slug", unique: true
   end
 
