@@ -1,26 +1,41 @@
 # frozen_string_literal: true
 
-ENV['RAILS_ENV'] ||= 'test'
-require 'factory_bot_rails'
-require 'rspec-html-matchers'
 require 'spec_helper'
-require File.expand_path('../config/environment', __dir__)
+ENV['RAILS_ENV'] ||= 'test'
+require_relative '../config/environment'
+abort('The Rails environment is running in production mode!') if Rails.env.production?
 require 'rspec/rails'
-require 'capybara/rails'
-require 'capybara/rspec'
-require 'rack_session_access/capybara'
+require 'umts/auth/rspec'
 
-ActiveRecord::Migration.maintain_test_schema!
+Rails.root.glob('spec/support/**/*.rb').sort_by(&:to_s).each { |f| require f }
+
+begin
+  ActiveRecord::Migration.maintain_test_schema!
+rescue ActiveRecord::PendingMigrationError => e
+  abort e.to_s.strip
+end
 
 RSpec.configure do |config|
-  config.infer_spec_type_from_file_location!
+  config.fixture_paths = [Rails.root.join('spec/fixtures')]
   config.use_transactional_fixtures = true
-  config.include RSpecHtmlMatchers, type: :view
+  config.infer_spec_type_from_file_location!
+  config.filter_rails_from_backtrace!
+
+  config.include ActiveSupport::Testing::TimeHelpers
+  config.include FactoryBot::Syntax::Methods
 
   config.before :each, type: :system do
     driven_by :rack_test
   end
+
   config.before :each, :js, type: :system do
-    driven_by :selenium_chrome
+    driven_by :selenium, using: :headless_chrome
+  end
+end
+
+Shoulda::Matchers.configure do |config|
+  config.integrate do |with|
+    with.test_framework :rspec
+    with.library :rails
   end
 end

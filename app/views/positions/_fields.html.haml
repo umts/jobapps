@@ -7,8 +7,11 @@
   = fields.text_field :default_interview_location, class: 'form-control'
 .mb-3
   = fields.label :selected_manager_ids, 'Managers', class: 'form-label'
-  = fields.collection_select :selected_manager_ids, User.where(id: fields.object.selected_manager_ids), :id,
-                             :name_and_email, {},
+  = fields.collection_select :selected_manager_ids,
+                             User.where(id: fields.object.selected_manager_ids),
+                             :id,
+                             ->(user) { "#{user.full_name} (#{user.entra_upn.presence || 'N/A'})" },
+                             {},
                              multiple: true, class: 'form-select',
                              data: { controller: 'tom-select',
                                      'tom-select-search': true,

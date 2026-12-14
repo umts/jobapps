@@ -32,41 +32,9 @@
 en:
   application:
     name: Transit Job Applications
-
-  organization_name: UMass Transit
   errors:
     messages:
-      true_false: "must be true or false"
-  application_drafts:
-    destroy:
-      success: Your draft has been discarded.
-    update_application_template:
-      success: Application has been updated and is now live. Draft has been discarded.
-  submissions:
-    create:
-      success: Your application has been submitted. Thank you!
-    review:
-      success: Application has been marked as reviewed.
-    toggle_saved_for_later:
-      success: Application successfully updated.
-  application_templates:
-    toggle_active:
-      now_active: The application is now active.
-      now_inactive: The application is now inactive.
-    toggle_eeo_enabled:
-      enabled: EEO data requests enabled on this application.
-      disabled: EEO data requests disabled on this application.
-    toggle_unavailability_enabled:
-      enabled: Unavailability requests enabled on this application.
-      disabled: Unavailability requests disabled on this application.
-    toggle_resume_upload_enabled:
-      enabled: Resume uploads enabled on this application.
-      disabled: Resume uploads disabled on this application.
-  interviews:
-    complete:
-      success: Interview marked as completed.
-    reschedule:
-      success: Interview has been rescheduled.
+      is_not_a_valid_email: is not a valid email
   submissions_mailer:
     application_denial:
       subject: Application Denial
@@ -83,15 +51,3 @@ en:
       subject: Interview Confirmation
     interview_reschedule:
       subject: Interview Rescheduled
-  position_managers:
-    create:
-      success: Manager added.
-    destroy:
-      success: Manager removed.
-  users:
-    create:
-      success: User successfully created.
-    update:
-      success: User successfully updated.
-    destroy:
-      success: User successfully deleted.

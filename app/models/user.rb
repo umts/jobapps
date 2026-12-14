@@ -1,34 +1,17 @@
 # frozen_string_literal: true
 
 class User < ApplicationRecord
-  has_many :interviews, dependent: :destroy
-  has_many :submissions, dependent: :destroy
+  has_many :interviews, dependent: :restrict_with_error
   has_many :position_drafts, dependent: :destroy
   has_many :position_managers, dependent: :destroy
+  has_many :submissions, dependent: :restrict_with_error
 
   has_many :managed_positions, through: :position_managers, source: :position
 
-  validates :email, :first_name, :last_name, presence: true
-  validates :email,
-            format: { with: /\A([^@\s]+)@((?:[-a-zA-Z0-9]+\.)+[a-zA-Z]{2,})\Z/ }
+  validates :email, presence: true, email: true
   validates :entra_uid, presence: true, uniqueness: { case_sensitive: true }
+  validates :first_name, presence: true
+  validates :last_name, presence: true
 
-  default_scope { order :last_name, :first_name }
-
-  def full_name
-    "#{first_name} #{last_name}"
-  end
-  alias name full_name
-
-  def name_and_email
-    "#{full_name}, #{email}"
-  end
-
-  def proper_name
-    "#{last_name}, #{first_name}"
-  end
-
-  def old_applications(position)
-    submissions.where(position_id: position.id)
-  end
+  def name = "#{first_name} #{last_name}"
 end

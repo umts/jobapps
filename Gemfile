@@ -58,15 +58,14 @@ group :development, :test do
   gem 'debug'
   gem 'dotenv'
   gem 'factory_bot_rails'
+  gem 'faker'
   gem 'haml_lint'
 end
 
 group :test do
   gem 'capybara'
-  gem 'rack_session_access'
-  gem 'rspec-html-matchers'
   gem 'rspec-rails'
   gem 'selenium-webdriver'
+  gem 'shoulda-matchers'
   gem 'simplecov'
-  gem 'timecop'
 end
