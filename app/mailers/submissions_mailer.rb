@@ -1,38 +1,43 @@
 # frozen_string_literal: true
 
 class SubmissionsMailer < ApplicationMailer
-  def application_denial
-    @submission = params[:submission]
+  before_action :set_submission, only: %i[received saved denied]
+
+  def received
+    mail_managers
+  end
+
+  def saved
     mail_applicant
   end
 
-  def send_note_for_later
-    @submission = params[:submission]
-    mail_applicant
-  end
-
-  def application_notification
+  def moved
     @position = params[:position]
-    @applicant = params[:applicant]
-    mail to: @position.position_managers.select(&:email).map { |manager| manager.user.email },
-         subject: default_i18n_subject(position: @position.name)
+    @submissions = params[:submissions]
+    mail_managers
   end
 
-  def saved_application_notification
-    @submission = params[:submission]
-    mail to: @submission.email_to_notify
-  end
-
-  def saved_applications_notification
-    @applications_by_position = params[:submissions].group_by(&:position)
-    mail to: params[:email]
+  def denied
+    mail_applicant
   end
 
   private
 
-  def mail_applicant
-    @user = @submission.user
+  def set_submission
+    @submission = params[:submission]
     @position = @submission.position
-    mail to: @user.email, reply_to: @position.email
+  end
+
+  def mail_applicant
+    mail to: @submission.user.email,
+         reply_to: @position.email.presence,
+         subject: t('.subject', position: @position.name)
+  end
+
+  def mail_managers
+    emailable_managers = @position.position_managers.select(&:email).collect(&:user)
+    return if emailable_managers.blank?
+
+    mail to: emailable_managers.collect(&:email), subject: t('.subject', position: @position.name)
   end
 end

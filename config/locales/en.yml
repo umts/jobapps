@@ -37,16 +37,14 @@ en:
       is_not_a_valid_email: is not a valid email
       or_draft_must_be_provided: or draft must be provided (but not both)
   submissions_mailer:
-    application_denial:
-      subject: Application Denial
-    application_notification:
-      subject: "New Application for %{position}"
-    send_note_for_later:
-      subject: Your application has been saved for later review
-    saved_application_notification:
-      subject: Saved application moved back to dashboard
-    saved_applications_notification:
-      subject: Saved applications moved back to dashboard
+    received:
+      subject: "New %{position} Application"
+    saved:
+      subject: "%{position} Application Saved For Later"
+    moved:
+      subject: "%{position} Applications Ready"
+    denied:
+      subject: "%{position} Application Denied"
   interviews_mailer:
     interview_confirmation:
       subject: Interview Confirmation

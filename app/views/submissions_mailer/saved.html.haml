@@ -1,0 +1,8 @@
+= render layout: 'layouts/letter', locals: { recipient: @submission.user } do
+  %p
+    -# TODO: Fill in submission url.
+    = link_to '#' do
+      Your application to the #{@position.name} position
+    has been saved for later review.
+  %p The hiring manager provided the following reason:
+  %blockquote= @submission.note_for_later

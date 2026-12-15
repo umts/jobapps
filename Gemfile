@@ -62,11 +62,11 @@ group :development, :test do
   gem 'factory_bot_rails'
   gem 'faker'
   gem 'haml_lint'
+  gem 'rspec-rails'
 end
 
 group :test do
   gem 'capybara'
-  gem 'rspec-rails'
   gem 'selenium-webdriver'
   gem 'shoulda-matchers'
   gem 'simplecov'

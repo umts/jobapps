@@ -23,10 +23,6 @@ module Jobapps
     #
     config.time_zone = "Eastern Time (US & Canada)"
     config.active_storage.web_image_content_types = %w[image/png image/jpeg image/gif]
-
-    mail_previews = Rails.root.join('app/mailers/previews')
-    config.action_mailer.preview_paths << mail_previews
-    config.eager_load_paths << mail_previews
     config.action_dispatch.rescue_responses['ActionPolicy::Unauthorized'] = :forbidden
   end
 end
