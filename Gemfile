@@ -23,7 +23,7 @@ gem 'puma'
 gem 'rails', '~> 8.1.3'
 gem 'redcarpet'
 gem 'stimulus-rails'
-gem 'terser'
+gem 'thruster', require: false
 gem 'trilogy'
 gem 'umts-auth', '0.0.0.pre.dev', github: 'umts/auth', branch: 'main'
 gem 'umts-brand', '0.0.0.pre.dev', github: 'umts/brand', branch: 'main'
