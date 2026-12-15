@@ -5,7 +5,7 @@ class Unavailability < ApplicationRecord
 
   belongs_to :submission
 
-  Date::DAYNAMES.map(&:downcase).map(&:to_sym).each do |day_name|
+  Date::DAYNAMES.map { |x| x.downcase.to_sym }.each do |day_name|
     serialize day_name, type: Array, coder: YAML
   end
 end
