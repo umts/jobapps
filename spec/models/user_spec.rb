@@ -4,7 +4,6 @@ require 'rails_helper'
 
 RSpec.describe User do
   describe 'associations' do
-    it { is_expected.to have_many(:interviews).dependent(:restrict_with_error) }
     it { is_expected.to have_many(:position_drafts).dependent(:destroy) }
     it { is_expected.to have_many(:position_managers).dependent(:destroy) }
     it { is_expected.to have_many(:submissions).dependent(:restrict_with_error) }

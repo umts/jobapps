@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class User < ApplicationRecord
-  has_many :interviews, dependent: :restrict_with_error
   has_many :position_drafts, dependent: :destroy
   has_many :position_managers, dependent: :destroy
   has_many :submissions, dependent: :restrict_with_error
