@@ -1,15 +1,27 @@
 # frozen_string_literal: true
 
 class InterviewsMailer < ApplicationMailer
-  def interview_confirmation
+  before_action :set_interview
+
+  def confirmed
     @interview = params[:interview]
-    @user = @interview.user
-    mail to: @user.email, reply_to: @interview.submission.position.email
+    mail_interviewee
   end
 
-  def interview_reschedule
+  def rescheduled
     @interview = params[:interview]
-    @user = @interview.user
-    mail to: @user.email, reply_to: @interview.submission.position.email
+    mail_interviewee
+  end
+
+  private
+
+  def set_interview
+    @interview = params[:interview]
+  end
+
+  def mail_interviewee
+    mail to: @interview.submission.user.email,
+         reply_to: @interview.submission.position.email,
+         subject: t('.subject', position: @interview.submission.position.name)
   end
 end

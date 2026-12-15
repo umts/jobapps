@@ -5,7 +5,6 @@ require 'rails_helper'
 RSpec.describe Interview do
   describe 'associations' do
     it { is_expected.to belong_to(:submission) }
-    it { is_expected.to belong_to(:user) }
   end
 
   describe 'validations' do

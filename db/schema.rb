@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_184557) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_155717) do
   create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -44,13 +44,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_184557) do
     t.datetime "scheduled", precision: nil, null: false
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
-    t.integer "user_id", null: false
     t.integer "submission_id", null: false
     t.boolean "completed", default: false, null: false
     t.string "location", null: false
     t.text "interview_note", size: :medium
     t.index ["submission_id"], name: "index_interviews_on_submission_id", unique: true
-    t.index ["user_id"], name: "index_interviews_on_user_id"
   end
 
   create_table "maintenance_tasks_runs", charset: "utf8mb4", collation: "utf8mb4_unicode_520_ci", force: :cascade do |t|
@@ -304,7 +302,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_184557) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "interviews", "submissions"
-  add_foreign_key "interviews", "users"
   add_foreign_key "position_drafts", "positions"
   add_foreign_key "position_drafts", "users"
   add_foreign_key "position_managers", "positions"

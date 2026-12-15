@@ -36,6 +36,12 @@ en:
     messages:
       is_not_a_valid_email: is not a valid email
       or_draft_must_be_provided: or draft must be provided (but not both)
+  date:
+    formats:
+      default: "%-m/%-d/%Y"
+  time:
+    formats:
+      default: "%-m/%-d/%Y at %-I:%M %P"
   submissions_mailer:
     received:
       subject: "New %{position} Application"
@@ -46,7 +52,7 @@ en:
     denied:
       subject: "%{position} Application Denied"
   interviews_mailer:
-    interview_confirmation:
-      subject: Interview Confirmation
-    interview_reschedule:
-      subject: Interview Rescheduled
+    confirmed:
+      subject: "%{position} Interview Scheduled"
+    rescheduled:
+      subject: "%{position} Interview Rescheduled"
