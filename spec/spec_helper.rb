@@ -6,6 +6,8 @@ SimpleCov.start 'rails' do
   track_tests
   enable_coverage :branch, :method
   minimum_coverage line: 100, branch: 100, method: 100
+  # TODO: Remove when jbuilder removes its implicit uncovered branch.
+  skip(/.*\.jbuilder$/)
 end
 
 RSpec.configure do |config|

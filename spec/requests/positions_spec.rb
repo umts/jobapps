@@ -8,9 +8,23 @@ RSpec.describe 'Positions' do
 
     let(:current_user) { create(:user) }
 
-    it 'responds successfully' do
-      call
-      expect(response).to be_successful
+    context 'with no open positions or previous applications' do
+      it 'responds successfully' do
+        call
+        expect(response).to be_successful
+      end
+    end
+
+    context 'with open positions and previous applications' do
+      before do
+        create(:position, active: true)
+        create(:submission, user: current_user)
+      end
+
+      it 'responds successfully' do
+        call
+        expect(response).to be_successful
+      end
     end
   end
 
@@ -30,6 +44,15 @@ RSpec.describe 'Positions' do
       it 'responds with a forbidden status' do
         call
         expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context 'when logged in as an admin' do
+      let(:current_user) { create(:user, admin: true) }
+
+      it 'responds successfully' do
+        call
+        expect(response).to be_successful
       end
     end
   end
@@ -120,6 +143,25 @@ RSpec.describe 'Positions' do
       end
     end
 
+    context 'with manager adjustments' do
+      let(:manager) { create(:user) }
+      let(:attributes) { { name: 'Test Position', selected_manager_ids: [manager.id.to_s] } }
+
+      it 'creates a position' do
+        expect { submit }.to change(Position, :count).by(1)
+      end
+
+      it 'creates a position with the given managers' do
+        submit
+        expect(Position.last.managers).to contain_exactly(manager)
+      end
+
+      it 'redirects to the position editor' do
+        submit
+        expect(response).to redirect_to(edit_position_path(Position.last))
+      end
+    end
+
     context 'with invalid attributes' do
       let(:attributes) { { name: '' } }
 
@@ -161,6 +203,21 @@ RSpec.describe 'Positions' do
       it 'redirects to the position editor' do
         submit
         expect(response).to redirect_to(edit_position_path(position))
+      end
+    end
+
+    context 'with manager adjustments' do
+      let(:manager) { create(:user) }
+      let(:attributes) { { selected_manager_ids: [manager.id.to_s] } }
+
+      it 'updates the position with the given managers' do
+        submit
+        expect(position.reload.managers).to contain_exactly(manager)
+      end
+
+      it 'redirects to the position editor' do
+        submit
+        expect(response).to redirect_to(edit_position_path(Position.last))
       end
     end
 
