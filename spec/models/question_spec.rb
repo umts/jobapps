@@ -1,82 +1,49 @@
 # frozen_string_literal: true
 
-require 'spec_helper'
 require 'rails_helper'
 
-describe Question do
+RSpec.describe Question do
+  describe 'associations' do
+    it { is_expected.to belong_to(:position).optional }
+    it { is_expected.to belong_to(:position_draft).optional }
+  end
+
   describe 'validations' do
-    let(:draft) { create(:position_draft) }
-    let(:position) { create(:position) }
+    subject(:question) { build(:question) }
 
-    it 'does not permit a question to belong to neither a draft or a position' do
-      question = build(:question, position_draft: nil, position: nil)
-      expect(question).not_to be_valid
+    it { is_expected.to validate_inclusion_of(:data_type).in_array(described_class::DATA_TYPES) }
+    it { is_expected.to validate_presence_of(:data_type) }
+    it { is_expected.to validate_presence_of(:number) }
+    it { is_expected.to validate_presence_of(:prompt) }
+
+    it 'does not allow missing position and draft' do
+      expect(question).not_to allow_value(nil)
+        .for(:position_id)
+        .with_message('or draft must be provided (but not both)')
     end
 
-    it 'allows a question belonging only to a draft' do
-      question = build(:question, position_draft: draft, position: nil)
-      expect(question).to be_valid
-    end
+    context 'when attached to a position' do
+      subject(:question) { build(:question, position: create(:position), position_draft: nil) }
 
-    it 'allows a question belonging only to a position' do
-      question = build(:question, position_draft: nil, position:)
-      expect(question).to be_valid
-    end
+      it { is_expected.to validate_uniqueness_of(:number).scoped_to(:position_id) }
 
-    it 'does not permit a question beloning to both a draft and a position' do
-      question = build(:question, position_draft: draft, position:)
-      expect(question).not_to be_valid
-    end
-  end
-
-  describe '#date?' do
-    it 'returns true if data type is date' do
-      question = build(:question, data_type: 'date')
-      expect(question).to be_date
-    end
-
-    it 'returns false if data type is not date' do
-      question = build(:question, data_type: 'explanation')
-      expect(question).not_to be_date
-    end
-  end
-
-  describe '#explanation?' do
-    it 'returns true if data type is explanation' do
-      question = build(:question, data_type: 'explanation')
-      expect(question).to be_explanation
-    end
-
-    it 'returns false if data type is not explanation' do
-      question = build(:question, data_type: 'heading')
-      expect(question).not_to be_explanation
-    end
-  end
-
-  describe '#heading?' do
-    it 'returns true if data type is heading' do
-      question = build(:question, data_type: 'heading')
-      expect(question).to be_heading
-    end
-
-    it 'returns false if data type is not heading' do
-      question = build(:question, data_type: 'date')
-      expect(question).not_to be_heading
-    end
-  end
-
-  describe '#takes_placeholder?' do
-    %w[date text].each do |data_type|
-      it "returns true for #{data_type}" do
-        question = build(:question, data_type:)
-        expect(question.takes_placeholder?).to be(true)
+      it 'does not allow a draft to be specified' do
+        expect(question).not_to allow_value(1)
+          .for(:position_draft_id)
+          .against(:position_id)
+          .with_message('or draft must be provided (but not both)')
       end
     end
 
-    %w[explanation heading number yes/no].each do |data_type|
-      it "returns false for #{data_type}" do
-        question = build(:question, data_type:)
-        expect(question.takes_placeholder?).to be false
+    context 'when attached to a position draft' do
+      subject(:question) { build(:question, position: nil, position_draft: create(:position_draft)) }
+
+      it { is_expected.to validate_uniqueness_of(:number).scoped_to(:position_draft_id) }
+
+      it 'does not allow a position to be specified' do
+        expect(question).not_to allow_value(1)
+          .for(:position_id)
+          .with_message('or draft must be provided (but not both)')
       end
     end
   end

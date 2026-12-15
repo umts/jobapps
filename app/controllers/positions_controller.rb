@@ -22,8 +22,8 @@ class PositionsController < ApplicationController
   end
 
   def create
-    @position.assign_attributes position_params
     authorize! @position
+    @position.assign_attributes position_params
     if @position.save
       flash_success_for(@position)
       redirect_to edit_position_path(@position)
@@ -34,8 +34,8 @@ class PositionsController < ApplicationController
   end
 
   def update
-    @position.assign_attributes position_params
     authorize! @position
+    @position.assign_attributes position_params
     if @position.save
       flash_success_for(@position)
       redirect_to edit_position_path(@position)
@@ -49,7 +49,7 @@ class PositionsController < ApplicationController
     authorize! @position
     if @position.destroy
       flash_success_for(@position)
-      redirect_to manager_dashboard_path
+      redirect_to positions_path
     else
       flash_errors_for(@position)
       redirect_to edit_position_path(@position)
@@ -58,14 +58,14 @@ class PositionsController < ApplicationController
 
   def apply
     authorize!
-    @application_submissions = Current.user.application_submissions.joins(:position).order('positions.name')
-    @positions = Position.active.where.not(id: @application_submissions.select(:position_id)).order(:name)
+    @submissions = Current.user.submissions.joins(:position).order('positions.name')
+    @positions = Position.active.where.not(id: @submissions.select(:position_id)).order(:name)
   end
 
   private
 
   def find_position
-    @position = Position.find params.expect(:id)
+    @position = Position.friendly.find params.expect(:id)
   end
 
   def initialize_position

@@ -1,0 +1,8 @@
+name: pull_request
+permissions:
+  contents: read
+on:
+  pull_request:
+jobs:
+  integrate:
+    uses: umts/shared-workflows/.github/workflows/integrate-rails.yml@8e6015c872b441c14b5042735416acd55b414bba # main

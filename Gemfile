@@ -18,12 +18,12 @@ gem 'kaminari'
 gem 'maintenance_tasks'
 gem 'prawn'
 gem 'prawn-table'
+gem 'propshaft'
 gem 'puma'
 gem 'rails', '~> 8.1.3'
 gem 'redcarpet'
-gem 'sprockets-rails'
 gem 'stimulus-rails'
-gem 'terser'
+gem 'thruster', require: false
 gem 'trilogy'
 gem 'umts-auth', '0.0.0.pre.dev', github: 'umts/auth', branch: 'main'
 gem 'umts-brand', '0.0.0.pre.dev', github: 'umts/brand', branch: 'main'
@@ -47,7 +47,9 @@ group :development do
   gem 'rubocop', require: false
   gem 'rubocop-capybara', require: false
   gem 'rubocop-factory_bot', require: false
+  gem 'rubocop-performance', require: false
   gem 'rubocop-rails', require: false
+  gem 'rubocop-rake', require: false
   gem 'rubocop-rspec', require: false
   gem 'rubocop-rspec_rails', require: false
 end
@@ -58,15 +60,14 @@ group :development, :test do
   gem 'debug'
   gem 'dotenv'
   gem 'factory_bot_rails'
+  gem 'faker'
   gem 'haml_lint'
+  gem 'rspec-rails'
 end
 
 group :test do
   gem 'capybara'
-  gem 'rack_session_access'
-  gem 'rspec-html-matchers'
-  gem 'rspec-rails'
   gem 'selenium-webdriver'
+  gem 'shoulda-matchers'
   gem 'simplecov'
-  gem 'timecop'
 end

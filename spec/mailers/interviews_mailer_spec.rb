@@ -2,68 +2,52 @@
 
 require 'rails_helper'
 
-describe InterviewsMailer do
-  let(:from) { 'transit-it@admin.umass.edu' }
+RSpec.describe InterviewsMailer do
+  describe '#confirmed' do
+    subject(:mail) { described_class.with(interview:).confirmed }
 
-  describe '.interview_confirmation' do
-    subject(:output) { described_class.with(interview: interview).interview_confirmation }
-
-    let(:position) { create(:position, email: 'steve@sharklazers.com') }
-
-    let :interview do
-      application_submission = create(:application_submission, staff_note: 'note', position:)
-      create(:interview, application_submission:)
+    let(:interview) do
+      create(:interview, submission: create(:submission, position: create(:position, email: 'manager@example.com')))
     end
 
-    it 'emails from the default address' do
-      expect(output.from).to eq(Array(from))
+    it 'is sent to the interviewee' do
+      expect(mail.to).to eq([interview.submission.user.email])
     end
 
-    it 'emails to the interviewee' do
-      expect(output.to).to eq([interview.user.email])
+    it 'uses the position email as the reply-to address' do
+      expect(mail.reply_to).to eq([interview.submission.position.email])
     end
 
-    it 'has a subject of interview confirmation' do
-      expect(output.subject).to eq('Interview Confirmation')
+    it 'mentions the position in the subject' do
+      expect(mail.subject).to include(interview.submission.position.name)
     end
 
     it 'includes the date and time of the interview' do
-      expect(output.body.encoded).to include(interview.scheduled.to_fs(:long_with_time))
-    end
-
-    it 'has the correct reply-to address' do
-      expect(output.reply_to).to eq(['steve@sharklazers.com'])
+      expect(mail.body.encoded).to include(I18n.l(interview.scheduled))
     end
   end
 
-  describe '.interview_reschedule' do
-    subject(:output) { described_class.with(interview: interview).interview_reschedule }
+  describe '#rescheduled' do
+    subject(:mail) { described_class.with(interview:).rescheduled }
 
-    let(:position) { create(:position, email: 'steve@sharklazers.com') }
-
-    let :interview do
-      application_submission = create(:application_submission, staff_note: 'note', position:)
-      create(:interview, application_submission:)
+    let(:interview) do
+      create(:interview, submission: create(:submission, position: create(:position, email: 'manager@example.com')))
     end
 
-    it 'emails from the default address' do
-      expect(output.from).to eq(Array(from))
+    it 'is sent to the interviewee' do
+      expect(mail.to).to eq([interview.submission.user.email])
     end
 
-    it 'emails to the interviewee' do
-      expect(output.to).to eq([interview.user.email])
+    it 'uses the position email as the reply-to address' do
+      expect(mail.reply_to).to eq([interview.submission.position.email])
     end
 
-    it 'has a subject of interview rescheduled' do
-      expect(output.subject).to eq('Interview Rescheduled')
+    it 'mentions the position in the subject' do
+      expect(mail.subject).to include(interview.submission.position.name)
     end
 
     it 'includes the date and time of the interview' do
-      expect(output.body.encoded).to include(interview.scheduled.to_fs(:long_with_time))
-    end
-
-    it 'has the correct reply-to address' do
-      expect(output.reply_to).to eq(['steve@sharklazers.com'])
+      expect(mail.body.encoded).to include(I18n.l(interview.scheduled))
     end
   end
 end

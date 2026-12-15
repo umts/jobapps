@@ -1,17 +1,15 @@
 # frozen_string_literal: true
 
-require 'rails_helper'
-
 class InterviewsMailerPreview < ActionMailer::Preview
   include FactoryBot::Syntax::Methods
 
-  def interview_confirmation
-    interview = build(:interview)
-    InterviewsMailer.with(interview: interview).interview_confirmation
+  def confirmed
+    interview = build_stubbed(:interview)
+    InterviewsMailer.with(interview:).confirmed
   end
 
-  def interview_reschedule
+  def rescheduled
     interview = build(:interview)
-    InterviewsMailer.with(interview: interview).interview_reschedule
+    InterviewsMailer.with(interview:).rescheduled
   end
 end
