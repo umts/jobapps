@@ -1,23 +1,32 @@
 # frozen_string_literal: true
 
 class Position < ApplicationRecord
-  belongs_to :department
-  has_one :application_template, dependent: :destroy
-  has_many :application_submissions, dependent: :restrict_with_error
-  has_many :interviews, through: :application_submissions
-  has_many :subscriptions, dependent: :destroy
-  has_many :users, through: :subscriptions
+  extend FriendlyId
 
-  validates :name, presence: true
+  friendly_id :name, use: :slugged
 
-  default_scope { order :name }
+  has_many :drafts, class_name: 'PositionDraft', dependent: :destroy, inverse_of: :position
+  has_many :position_managers, dependent: :destroy
+  has_many :questions, dependent: :destroy
+  has_many :submissions, dependent: :restrict_with_error
 
-  def name_and_department
-    "#{name} (#{department.name})"
-  end
+  has_many :managers, through: :position_managers, source: :user
 
-  def not_hiring
-    not_hiring_text ||
-      "We are not currently hiring for #{name}."
+  accepts_nested_attributes_for :position_managers, allow_destroy: true
+
+  validates :name, presence: true, uniqueness: { case_sensitive: false }
+  validates :email, email: true
+
+  scope :active, -> { where active: true }
+
+  def selected_manager_ids = position_managers.reject(&:marked_for_destruction?).map(&:user_id)
+
+  def selected_manager_ids=(user_ids)
+    user_ids = user_ids.compact_blank.map(&:to_i).uniq
+    kept_or_removed = position_managers.map do |manager|
+      { id: manager.id, _destroy: user_ids.exclude?(manager.user_id) }
+    end
+    added = (user_ids - position_managers.map(&:user_id)).map { |user_id| { user_id: } }
+    self.position_managers_attributes = kept_or_removed + added
   end
 end

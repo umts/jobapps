@@ -1,0 +1,8 @@
+= render layout: 'layouts/letter', locals: { recipient: @interview.submission.user } do
+  %p
+    Your interview for the #{@interview.submission.position.name} position has been scheduled for
+    #{l(@interview.scheduled)} (#{@interview.location}).
+  %p
+    -# TODO: Fill in.
+    = link_to '#' do
+      Please confirm your interview status on the application site.

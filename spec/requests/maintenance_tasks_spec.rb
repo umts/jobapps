@@ -2,27 +2,23 @@
 
 require 'rails_helper'
 
-describe 'MaintenanceTasks engine' do
+RSpec.describe 'Maintenance tasks' do
   describe 'GET /maintenance_tasks' do
-    context 'when the current user is staff' do
-      before do
-        when_current_user_is :staff
-      end
+    subject(:call) { get '/maintenance_tasks' }
 
-      it 'denies access' do
-        get '/maintenance_tasks'
-        expect(response).to have_http_status :forbidden
-      end
+    let(:current_user) { create(:user, :admin) }
+
+    it 'responds successfully' do
+      call
+      expect(response).to be_successful
     end
 
-    context 'when the current user is an admin' do
-      before do
-        when_current_user_is :admin
-      end
+    context 'when logged in as a manager' do
+      let(:current_user) { create(:position_manager).user }
 
-      it 'allows access' do
-        get '/maintenance_tasks'
-        expect(response).to have_http_status :ok
+      it 'responds with a forbidden status' do
+        call
+        expect(response).to have_http_status(:forbidden)
       end
     end
   end

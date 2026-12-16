@@ -1,7 +1,0 @@
-<% require 'csv' %>
-Record Number,Prompt,Response
-<% @records.each do |record| %>
-<% record.data.each do |prompt, response| %>
-<%= [record.id, prompt, response].to_csv -%>
-<% end %>
-<% end %>
