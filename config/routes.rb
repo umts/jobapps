@@ -1,34 +1,7 @@
+# frozen_string_literal: true
+
 Rails.application.routes.draw do
-  root 'dashboard#main'
-
-  get '/up' => 'rails/health#show', as: :rails_health_check
-
-  resources :application_templates, as: :applications, path: :applications, only: :show
-
-  resources :application_submissions, only: [:create, :show] do
-    collection do
-      get :csv_export
-      get :past_applications
-      get :eeo_data
-    end
-    member do
-      patch :review
-      post :unreject
-      patch :toggle_saved_for_later
-      get  :print
-    end
-  end
-
-  get '/dashboard/main',    to: 'dashboard#main',    as: :main_dashboard
-  get '/dashboard/staff',   to: 'dashboard#staff',   as: :staff_dashboard
-  get '/dashboard/student', to: 'dashboard#student', as: :student_dashboard
-
-  resources :interviews, only: :show do
-    member do
-      post :complete
-      post :reschedule
-    end
-  end
+  root 'positions#apply'
 
   mount MaintenanceTasks::Engine, at: '/maintenance_tasks'
 
@@ -38,8 +11,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :users, only: :index
+  get '/up' => 'rails/health#show', as: :rails_health_check
 
-  get 'markdown/explanation'
-  post 'markdown/explanation'
+  resources :users, only: :index
 end

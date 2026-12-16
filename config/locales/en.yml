@@ -32,52 +32,27 @@
 en:
   application:
     name: Transit Job Applications
-
-  organization_name: UMass Transit
-  activerecord:
-    attributes:
-      question:
-        data_type: Response type
   errors:
     messages:
-      true_false: "must be true or false"
-  application_submissions:
-    create:
-      success: Your application has been submitted. Thank you!
-    review:
-      success: Application has been marked as reviewed.
-    toggle_saved_for_later:
-      success: Application successfully updated.
-  interviews:
-    complete:
-      success: Interview marked as completed.
-    reschedule:
-      success: Interview has been rescheduled.
-  application_submissions_mailer:
-    application_denial:
-      subject: Application Denial
-    application_notification:
-      subject: "New Application for %{position}"
-    send_note_for_later:
-      subject: Your application has been saved for later review
-    saved_application_notification:
-      subject: Saved application moved back to dashboard
-    saved_applications_notification:
-      subject: Saved applications moved back to dashboard
+      is_not_a_valid_email: is not a valid email
+      or_draft_must_be_provided: or draft must be provided (but not both)
+  date:
+    formats:
+      default: "%-m/%-d/%Y"
+  time:
+    formats:
+      default: "%-m/%-d/%Y at %-I:%M %P"
+  submissions_mailer:
+    received:
+      subject: "New %{position} Application"
+    saved:
+      subject: "%{position} Application Saved For Later"
+    moved:
+      subject: "%{position} Applications Ready"
+    denied:
+      subject: "%{position} Application Denied"
   interviews_mailer:
-    interview_confirmation:
-      subject: Interview Confirmation
-    interview_reschedule:
-      subject: Interview Rescheduled
-  position_managers:
-    create:
-      success: Manager added.
-    destroy:
-      success: Manager removed.
-  users:
-    create:
-      success: User successfully created.
-    update:
-      success: User successfully updated.
-    destroy:
-      success: User successfully deleted.
+    confirmed:
+      subject: "%{position} Interview Scheduled"
+    rescheduled:
+      subject: "%{position} Interview Rescheduled"

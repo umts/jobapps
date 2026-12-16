@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
 class PositionsController < ApplicationController
-  before_action :find_position, only: %i[show edit update destroy saved_applications]
+  before_action :find_position, only: %i[show edit update destroy]
   before_action :initialize_position, only: %i[new create]
 
   def index
     authorize!
-    @positions = authorized_scope(Position.all).page(params[:page])
+    @positions = authorized_scope(Position.all).order(:name).page(params[:page])
   end
 
   def show
@@ -22,10 +22,10 @@ class PositionsController < ApplicationController
   end
 
   def create
+    authorize! @position
     attributes = position_params
     questions = attributes[:questions]&.values
     @position.assign_attributes attributes.except(:questions)
-    authorize! @position
     if save_position(questions)
       flash_success_for(@position)
       redirect_to edit_position_path(@position)
@@ -37,10 +37,10 @@ class PositionsController < ApplicationController
   end
 
   def update
+    authorize! @position
     attributes = position_params
     questions = attributes[:questions]&.values
     @position.assign_attributes attributes.except(:questions)
-    authorize! @position
     if save_position(questions)
       flash_success_for(@position)
       redirect_to edit_position_path(@position)
@@ -62,15 +62,16 @@ class PositionsController < ApplicationController
     end
   end
 
-  def saved_applications
-    authorize! @position
-    @saved = @position.application_submissions.where(saved_for_later: true).order(:created_at)
+  def apply
+    authorize!
+    @submissions = Current.user.submissions.joins(:position).order('positions.name')
+    @positions = Position.active.where.not(id: @submissions.select(:position_id)).order(:name)
   end
 
   private
 
   def find_position
-    @position = Position.find params.expect(:id)
+    @position = Position.friendly.find params.expect(:id)
   end
 
   def initialize_position

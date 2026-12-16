@@ -2,9 +2,10 @@
 
 FactoryBot.define do
   factory :question do
+    position
+
     data_type { 'text' }
     sequence :number
-    prompt { 'Question prompt' }
-    required { true }
+    prompt { Faker::Lorem.question }
   end
 end

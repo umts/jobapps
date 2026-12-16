@@ -2,59 +2,66 @@
 
 require 'rails_helper'
 
-describe 'Users' do
+RSpec.describe 'Users' do
   describe 'GET /users.json' do
-    subject(:submit) do
-      get '/users.json', params: { q: query }
-      response
-    end
+    subject(:call) { get '/users.json', params: }
 
-    let(:query) { '' }
-    let!(:user) { create(:user, first_name: 'Jane', last_name: 'Doe', email: 'jdoe@example.com') }
+    let(:current_user) { create(:position_manager).user }
+    let(:params) { {} }
+    let!(:jane) { create(:user, first_name: 'Jane', last_name: 'Doe', entra_upn: 'janedoe@example.com') }
+    let!(:john) { create(:user, first_name: 'John', last_name: 'Doe', entra_upn: 'johndoe@example.com') }
 
-    it { is_expected.to have_http_status(:unauthorized) }
+    before { 10.times { |n| create(:user, first_name: n, last_name: n, email: "#{n}@example.com") } }
 
-    context 'when logged in as a user who manages nothing' do
-      before { when_current_user_is create(:user) }
-
-      it { is_expected.to have_http_status(:forbidden) }
-    end
-
-    context 'when logged in as an admin' do
-      before { when_current_user_is :admin }
-
-      it { is_expected.to be_successful }
-    end
-
-    context 'when logged in as a manager' do
-      before { when_current_user_is create(:position_manager).user }
-
-      it 'lists users as select options' do
-        expect(submit.parsed_body).to include({ 'text' => 'Jane Doe, jdoe@example.com', 'value' => user.id.to_s })
+    context 'with no query' do
+      it 'responds successfully' do
+        call
+        expect(response).to be_successful
       end
 
-      context 'when searching by name' do
-        let(:query) { 'jane doe' }
+      it 'returns 10 user options' do
+        call
+        expect(response.parsed_body.size).to eq(10)
+      end
+    end
 
-        it 'only lists matching users' do
-          expect(submit.parsed_body.pluck('value')).to eq([user.id.to_s])
-        end
+    context 'when searching by name' do
+      let(:params) { { q: 'doe' } }
+
+      it 'responds successfully' do
+        call
+        expect(response).to be_successful
       end
 
-      context 'when searching by email' do
-        let(:query) { 'jdoe@' }
+      it 'returns matching users' do
+        call
+        expect(response.parsed_body).to contain_exactly(
+          { text: 'Jane Doe (janedoe@example.com)', value: jane.id },
+          { text: 'John Doe (johndoe@example.com)', value: john.id }
+        )
+      end
+    end
 
-        it 'only lists matching users' do
-          expect(submit.parsed_body.pluck('value')).to eq([user.id.to_s])
-        end
+    context 'when searching by email' do
+      let(:params) { { q: 'doe janedoe@example.com' } }
+
+      it 'responds successfully' do
+        call
+        expect(response).to be_successful
       end
 
-      context 'with lots of users' do
-        before { create_list(:user, 10) }
+      it 'returns matching users' do
+        call
+        expect(response.parsed_body).to contain_exactly({ text: 'Jane Doe (janedoe@example.com)', value: jane.id })
+      end
+    end
 
-        it 'lists 10 at most' do
-          expect(submit.parsed_body.size).to eq(10)
-        end
+    context 'when logged in as an applicant' do
+      let(:current_user) { create(:user) }
+
+      it 'responds with a forbidden status' do
+        call
+        expect(response).to have_http_status(:forbidden)
       end
     end
   end

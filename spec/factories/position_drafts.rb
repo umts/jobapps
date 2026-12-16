@@ -4,6 +4,6 @@ FactoryBot.define do
   factory :position_draft do
     position
     user
-    name { position.name }
+    name { Faker::Job.unique.title }
   end
 end

@@ -7,11 +7,13 @@ class ApplicationPolicy < ActionPolicy::Base
 
   protected
 
-  def admin? = user&.admin?
-
-  def manager_of?(position) = user&.managed_positions&.include?(position)
-
   def logged_in? = user.present?
+
+  def manager? = logged_in? && user.managed_positions.present?
+
+  def manager_of?(position) = logged_in? && user.managed_positions.include?(position)
+
+  def admin? = logged_in? && user.admin?
 
   private
 

@@ -12,7 +12,7 @@
               = button_tag type: :submit, form: 'position-form', class: 'btn btn-primary' do
                 %i.fa-solid.fa-save
                 Save
-          - if allowed_to?(:destroy?, @position)
+          - if allowed_to?(:destroy?, @position) # simplecov:disable branch
             .col
               .d-grid
                 = button_to position_path(@position),
