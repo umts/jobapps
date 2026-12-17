@@ -23,14 +23,12 @@ class PositionsController < ApplicationController
 
   def create
     authorize! @position
-    attributes = position_params
-    questions = attributes[:questions]&.values
-    @position.assign_attributes attributes.except(:questions)
-    if save_position(questions)
+    @position.assign_attributes position_params.except(:questions)
+    if save_position
       flash_success_for(@position)
       redirect_to edit_position_path(@position)
     else
-      @questions = @position.build_questions(questions) if questions
+      @questions = @position.build_questions(question_params) if question_params
       flash_errors_now_for(@position)
       render :new, status: :unprocessable_content
     end
@@ -38,14 +36,12 @@ class PositionsController < ApplicationController
 
   def update
     authorize! @position
-    attributes = position_params
-    questions = attributes[:questions]&.values
-    @position.assign_attributes attributes.except(:questions)
-    if save_position(questions)
+    @position.assign_attributes position_params.except(:questions)
+    if save_position
       flash_success_for(@position)
       redirect_to edit_position_path(@position)
     else
-      @questions = @position.build_questions(questions) if questions
+      @questions = @position.build_questions(question_params) if question_params
       flash_errors_now_for(@position)
       render :edit, status: :unprocessable_content
     end
@@ -84,11 +80,13 @@ class PositionsController < ApplicationController
                              { questions: [%i[prompt data_type required]] }]
   end
 
-  def save_position(questions)
+  def question_params = position_params[:questions]&.values
+
+  def save_position
     Position.transaction do
       raise ActiveRecord::Rollback unless @position.save
 
-      @position.replace_questions questions if questions
+      @position.replace_questions question_params if question_params
       raise ActiveRecord::Rollback if @position.errors.any?
 
       true

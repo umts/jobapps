@@ -2,13 +2,13 @@
 
 require 'rails_helper'
 
-describe 'editing the application for a position' do
+RSpec.describe 'editing the application for a position' do
   let(:position) { create(:position) }
+  let(:current_user) { create(:user, :admin) }
 
   before do
-    create(:question, position:, number: 1, prompt: 'Why?')
     create(:question, position:, number: 2, prompt: 'When?', data_type: 'date')
-    when_current_user_is :admin
+    create(:question, position:, number: 1, prompt: 'Why?')
     visit edit_position_path(position)
   end
 

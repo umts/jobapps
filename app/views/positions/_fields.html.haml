@@ -38,13 +38,11 @@
   = fields.email_field :email, class: 'form-control'
   .form-text Where applicants' replies to emails about their application go.
 %h2.h5.mt-4 Questions
-.form-text.mb-3
-  Explanations support markdown,
-  = link_to 'see how it works.', markdown_explanation_path
+.form-text.mb-3 Explanations support markdown.
 %div{ data: { controller: 'template' } }
   = hidden_field_tag 'position[questions][0][prompt]', '', id: nil
   %div{ data: { controller: 'sortable', template_target: 'append' } }
-    - (questions || fields.object.questions).each.with_index(1) do |question, index|
+    - (questions || fields.object.questions.sort_by(&:number)).each.with_index(1) do |question, index|
       = fields.fields_for :questions, question, index: do |question_fields|
         = render 'question_fields', fields: question_fields
   %template{ data: { template_target: 'source' } }

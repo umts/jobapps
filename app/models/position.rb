@@ -14,6 +14,8 @@ class Position < ApplicationRecord
 
   accepts_nested_attributes_for :position_managers, allow_destroy: true
 
+  normalizes :email, with: ->(email) { email.presence }
+
   validates :name, presence: true, uniqueness: { case_sensitive: false }
   validates :email, email: true
 
