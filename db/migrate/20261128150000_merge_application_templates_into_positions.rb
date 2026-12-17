@@ -54,10 +54,16 @@ class MergeApplicationTemplatesIntoPositions < ActiveRecord::Migration[8.1]
         Position.update_all active: false
         ApplicationTemplate.find_each do |template|
           position = Position.find template.position_id
-          position.update_columns template.slice(*TEMPLATE_COLUMNS).compact_blank
+          position.update_columns template.slice(*TEMPLATE_COLUMNS)
+                                          .merge(email: template.email.presence, slug: template.slug.presence).compact
           Question.where(application_template_id: template.id).update_all position_id: position.id
           PositionDraft.where(application_template_id: template.id)
-                       .update_all position.slice(*DRAFT_COLUMNS).compact_blank.merge(position_id: position.id)
+                       .update_all position.slice(*DRAFT_COLUMNS).compact.merge(position_id: position.id)
+        end
+        Position.where(slug: nil).find_each do |position|
+          slug = position.name.parameterize
+          slug = [slug.presence, SecureRandom.uuid].compact.join('-') if slug.blank? || Position.exists?(slug:)
+          position.update_columns(slug:)
         end
       end
 
