@@ -32,6 +32,10 @@
 en:
   application:
     name: Transit Job Applications
+  activerecord:
+    attributes:
+      question:
+        data_type: Response type
   errors:
     messages:
       is_not_a_valid_email: is not a valid email

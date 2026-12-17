@@ -23,11 +23,12 @@ class PositionsController < ApplicationController
 
   def create
     authorize! @position
-    @position.assign_attributes position_params
-    if @position.save
+    @position.assign_attributes position_params.except(:questions)
+    if save_position
       flash_success_for(@position)
       redirect_to edit_position_path(@position)
     else
+      @questions = @position.build_questions(question_params) if question_params
       flash_errors_now_for(@position)
       render :new, status: :unprocessable_content
     end
@@ -35,11 +36,12 @@ class PositionsController < ApplicationController
 
   def update
     authorize! @position
-    @position.assign_attributes position_params
-    if @position.save
+    @position.assign_attributes position_params.except(:questions)
+    if save_position
       flash_success_for(@position)
       redirect_to edit_position_path(@position)
     else
+      @questions = @position.build_questions(question_params) if question_params
       flash_errors_now_for(@position)
       render :edit, status: :unprocessable_content
     end
@@ -73,6 +75,21 @@ class PositionsController < ApplicationController
   end
 
   def position_params
-    params.expect position: [:name, :default_interview_location, :not_hiring_text, { selected_manager_ids: [] }]
+    params.expect position: [:name, :default_interview_location, :not_hiring_text, :active, :email, :eeo_enabled,
+                             :unavailability_enabled, :resume_upload_enabled, { selected_manager_ids: [] },
+                             { questions: [%i[prompt data_type required]] }]
+  end
+
+  def question_params = position_params[:questions]&.values
+
+  def save_position
+    Position.transaction do
+      raise ActiveRecord::Rollback unless @position.save
+
+      @position.replace_questions question_params if question_params
+      raise ActiveRecord::Rollback if @position.errors.any?
+
+      true
+    end
   end
 end

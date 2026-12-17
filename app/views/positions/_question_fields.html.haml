@@ -1,0 +1,21 @@
+-# locals: (fields:)
+.row.g-2.mb-2{ data: { controller: 'remove' } }
+  .col-auto
+    %span.btn.btn-text.sortable-handle{ title: 'Drag to reorder' }
+      %i.fa-solid.fa-grip-vertical
+  .col-12.col-md
+    = fields.label :prompt, class: 'visually-hidden'
+    = fields.text_area :prompt, rows: 2, required: fields.object.persisted?, class: 'form-control',
+                                placeholder: 'Prompt'
+  .col-12.col-md-3
+    = fields.label :data_type, 'Response type', class: 'visually-hidden'
+    = fields.select :data_type, Question::DATA_TYPES, { include_blank: 'Response type' },
+                    required: fields.object.persisted?, class: 'form-select'
+  .col-auto.d-flex.align-items-center
+    .form-check
+      = fields.check_box :required, class: 'form-check-input'
+      = fields.label :required, class: 'form-check-label'
+  .col-auto
+    = button_tag type: :button, class: 'btn btn-neutral', data: { action: 'remove#remove' } do
+      %i.fa-solid.fa-xmark
+      %span.visually-hidden Remove question
