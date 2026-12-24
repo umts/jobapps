@@ -1,0 +1,35 @@
+- content_for :title, 'Profile'
+= render layout: 'umts/brand/card' do |card|
+  - card.heading 'Profile'
+  - card.body do
+    .card-body
+      = form_with model: @user, url: profile_path, method: :patch do |f|
+        .mb-3
+          = f.label :first_name, class: 'form-label'
+          = f.text_field :first_name, disabled: true, class: 'form-control'
+        .mb-3
+          = f.label :last_name, class: 'form-label'
+          = f.text_field :last_name, disabled: true, class: 'form-control'
+        .mb-3
+          = f.label :email, class: 'form-label'
+          = f.email_field :email, required: true, class: 'form-control'
+        - if allowed_to?(:view_entra?, @user)
+          .mb-3
+            = f.label :entra_upn, 'Entra UPN', class: 'form-label'
+            = f.text_field :entra_upn, disabled: true, class: 'form-control'
+          .mb-3
+            = f.label :entra_uid, 'Entra UID', class: 'form-label'
+            = f.text_field :entra_uid, disabled: true, class: 'form-control'
+
+        - if @user.position_managers.any?
+          %h5.mt-4 Email notifications
+          %p.form-text Get an email when a new application is submitted for:
+          = f.fields_for :position_managers, @user.position_managers.includes(:position) do |pm|
+            .form-check.mb-2
+              = pm.check_box :email, class: 'form-check-input'
+              = pm.label :email, pm.object.position.name, class: 'form-check-label'
+
+        .d-grid.mt-4
+          = f.button type: :submit, class: 'btn btn-primary' do
+            %i.fa-solid.fa-save
+            Save
