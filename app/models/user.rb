@@ -7,6 +7,9 @@ class User < ApplicationRecord
 
   has_many :managed_positions, through: :position_managers, source: :position
 
+  accepts_nested_attributes_for :position_managers,
+                                reject_if: ->(attributes) { attributes['id'].blank? }
+
   validates :email, presence: true, email: true
   validates :entra_uid, presence: true, uniqueness: { case_sensitive: true }
   validates :first_name, presence: true
