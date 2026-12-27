@@ -1,0 +1,9 @@
+= render layout: 'layouts/letter', locals: { recipient: @submission.user } do
+  %p
+    -# TODO: Fill in submission url.
+    = link_to '#' do
+      Your application to the #{@position.name} position
+    has been denied.
+  - if @submission.rejection_message.present?
+    %p The hiring manager provided the following reason:
+    %blockquote= @submission.rejection_message

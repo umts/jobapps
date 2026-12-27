@@ -30,75 +30,29 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
-  organization_name: UMass Transit
+  application:
+    name: Transit Job Applications
   errors:
     messages:
-      true_false: "must be true or false"
-  application_drafts:
-    destroy:
-      success: Your draft has been discarded.
-    update_application_template:
-      success: Application has been updated and is now live. Draft has been discarded.
-  application_submissions:
-    create:
-      success: Your application has been submitted. Thank you!
-    review:
-      success: Application has been marked as reviewed.
-    toggle_saved_for_later:
-      success: Application successfully updated.
-  application_templates:
-    toggle_active:
-      now_active: The application is now active.
-      now_inactive: The application is now inactive.
-    toggle_eeo_enabled:
-      enabled: EEO data requests enabled on this application.
-      disabled: EEO data requests disabled on this application.
-    toggle_unavailability_enabled:
-      enabled: Unavailability requests enabled on this application.
-      disabled: Unavailability requests disabled on this application.
-    toggle_resume_upload_enabled:
-      enabled: Resume uploads enabled on this application.
-      disabled: Resume uploads disabled on this application.
-  departments:
-    create:
-      success: Department successfully created.
-    update:
-      success: Department successfully updated.
-    destroy:
-      success: Department successfully deleted.
-  interviews:
-    complete:
-      success: Interview marked as completed.
-    reschedule:
-      success: Interview has been rescheduled.
-  jobapps_mailer:
-    application_denial:
-      subject: Application Denial
-    application_notification:
-      subject: "New Application for %{position}"
-    interview_confirmation:
-      subject: Interview Confirmation
-    interview_reschedule:
-      subject: Interview Rescheduled
-    send_note_for_later:
-      subject: Your application has been saved for later review
-    saved_application_notification:
-      subject: Saved application moved back to dashboard
-    saved_applications_notification:
-      subject: Saved applications moved back to dashboard
-  positions:
-    create:
-      success: Position successfully created.
-    update:
-      success: Position successfully updated.
-    destroy:
-      success: Position successfully deleted.
-  users:
-    create:
-      success: User successfully created.
-    update:
-      success: User successfully updated.
-    destroy:
-      success: User successfully deleted.
-    promote_save:
-      success: User successfully updated.
+      is_not_a_valid_email: is not a valid email
+      or_draft_must_be_provided: or draft must be provided (but not both)
+  date:
+    formats:
+      default: "%-m/%-d/%Y"
+  time:
+    formats:
+      default: "%-m/%-d/%Y at %-I:%M %P"
+  submissions_mailer:
+    received:
+      subject: "New %{position} Application"
+    saved:
+      subject: "%{position} Application Saved For Later"
+    moved:
+      subject: "%{position} Applications Ready"
+    denied:
+      subject: "%{position} Application Denied"
+  interviews_mailer:
+    confirmed:
+      subject: "%{position} Interview Scheduled"
+    rescheduled:
+      subject: "%{position} Interview Rescheduled"

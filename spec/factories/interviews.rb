@@ -2,11 +2,9 @@
 
 FactoryBot.define do
   factory :interview do
-    application_submission
-    user
-    completed { false }
-    hired { false }
-    location { 'Location' }
-    scheduled { Time.zone.now }
+    submission
+
+    location { 'Zoom' }
+    scheduled { Faker::Time.forward(days: 30) }
   end
 end

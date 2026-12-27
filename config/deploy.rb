@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 set :application, 'jobapps'
 set :repo_url, 'https://github.com/umts/jobapps.git'
 set :branch, :main
@@ -7,7 +9,7 @@ set :log_level, :info
 set :bundle_config, { deployment: true, clean: true }
 
 append :linked_files,
-  'config/credentials/production.key'
+       'config/credentials/production.key'
 
 append :linked_dirs, '.bundle', 'log', 'node_modules', 'storage'
 

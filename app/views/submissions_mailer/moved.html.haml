@@ -1,0 +1,12 @@
+%p
+  The following previously saved applications for
+  = @position.name
+  have been moved back to the dashboard and are ready for review.
+%ul
+  - @submissions.each do |submission|
+    %li
+      %p
+        -# TODO: Fill in submission url.
+        = link_to '#' do
+          #{submission.user.name} (#{l(submission.created_at.to_date)})
+      = submission.note_for_later

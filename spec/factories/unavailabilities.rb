@@ -2,6 +2,6 @@
 
 FactoryBot.define do
   factory :unavailability do
-    application_submission
+    submission
   end
 end

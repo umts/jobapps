@@ -1,21 +1,19 @@
 # frozen_string_literal: true
 
 class ApplicationPolicy < ActionPolicy::Base
-  authorize :user, allow_nil: true
+  include UMTS::Auth::Policy
 
   pre_check :allow_admins
 
-  alias_rule :create?, to: :manage?
-  alias_rule :new?, to: :create?
-  alias_rule :edit?, to: :update?
-
   protected
 
-  def admin? = user&.admin?
-
-  def staff? = user&.staff?
-
   def logged_in? = user.present?
+
+  def manager? = logged_in? && user.managed_positions.present?
+
+  def manager_of?(position) = logged_in? && user.managed_positions.include?(position)
+
+  def admin? = logged_in? && user.admin?
 
   private
 

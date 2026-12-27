@@ -2,13 +2,20 @@
 
 require 'rails_helper'
 
-describe Position do
-  describe '#name_and_department' do
-    subject(:call) { position.name_and_department }
+RSpec.describe Position do
+  describe 'associations' do
+    it { is_expected.to have_many(:drafts).dependent(:destroy) }
+    it { is_expected.to have_many(:position_managers).dependent(:destroy) }
+    it { is_expected.to have_many(:questions).dependent(:destroy) }
+    it { is_expected.to have_many(:submissions).dependent(:restrict_with_error) }
+  end
 
-    let(:position) { build(:position) }
+  describe 'validations' do
+    subject { build(:position) }
 
-    it { is_expected.to include(position.name) }
-    it { is_expected.to include(position.department.name) }
+    it { is_expected.to validate_presence_of(:name) }
+    it { is_expected.to validate_uniqueness_of(:name).case_insensitive }
+    it { is_expected.to allow_value('test@email.com').for(:email) }
+    it { is_expected.not_to allow_value('not an email').for(:email).with_message('is not a valid email') }
   end
 end

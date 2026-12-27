@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Wednesday, February 5, 2020
 long = '%A, %B %-d, %Y'
 Time::DATE_FORMATS[:long] = long

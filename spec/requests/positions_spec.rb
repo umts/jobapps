@@ -2,205 +2,287 @@
 
 require 'rails_helper'
 
-describe 'Positions' do
-  let(:position) { create(:position) }
+RSpec.describe 'Positions' do
+  describe 'GET /' do
+    subject(:call) { get '/' }
 
-  shared_examples 'a forbidden position request' do |role|
-    context "with #{role} privilege" do
-      before { when_current_user_is role }
+    let(:current_user) { create(:user) }
 
-      it 'returns forbidden' do
-        submit
+    context 'with no open positions or previous applications' do
+      it 'responds successfully' do
+        call
+        expect(response).to be_successful
+      end
+    end
+
+    context 'with open positions and previous applications' do
+      before do
+        create(:position, active: true)
+        create(:submission, user: current_user)
+      end
+
+      it 'responds successfully' do
+        call
+        expect(response).to be_successful
+      end
+    end
+  end
+
+  describe 'GET /positions' do
+    subject(:call) { get '/positions' }
+
+    let(:current_user) { create(:position_manager).user }
+
+    it 'responds successfully' do
+      call
+      expect(response).to be_successful
+    end
+
+    context 'when logged in as an applicant' do
+      let(:current_user) { create(:user) }
+
+      it 'responds with a forbidden status' do
+        call
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context 'when logged in as an admin' do
+      let(:current_user) { create(:user, admin: true) }
+
+      it 'responds successfully' do
+        call
+        expect(response).to be_successful
+      end
+    end
+  end
+
+  describe 'GET /positions/:slug' do
+    subject(:call) { get "/positions/#{position.slug}" }
+
+    let(:position) { create(:position) }
+    let(:current_user) { create(:position_manager, position:).user }
+
+    it 'responds successfully' do
+      call
+      expect(response).to be_successful
+    end
+
+    context 'when logged in as an applicant' do
+      let(:current_user) { create(:user) }
+
+      it 'responds with a forbidden status' do
+        call
         expect(response).to have_http_status(:forbidden)
       end
     end
   end
 
   describe 'GET /positions/new' do
-    subject(:submit) { get '/positions/new' }
+    subject(:call) { get '/positions/new' }
 
-    shared_examples 'an authorized position creator' do |role|
-      context "with #{role} privilege" do
-        before { when_current_user_is role }
+    let(:current_user) { create(:user, :admin) }
 
-        it 'returns a successful response' do
-          submit
-          expect(response).to have_http_status(:ok)
-        end
-      end
+    it 'responds successfully' do
+      call
+      expect(response).to be_successful
     end
 
-    it_behaves_like 'an authorized position creator', :staff
-    it_behaves_like 'an authorized position creator', :admin
-    it_behaves_like 'a forbidden position request', :student
+    context 'when logged in as a position manager' do
+      let(:current_user) { create(:position_manager).user }
+
+      it 'responds with a forbidden status' do
+        call
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+  end
+
+  describe 'GET /positions/:slug/edit' do
+    subject(:call) { get "/positions/#{position.slug}/edit" }
+
+    let(:position) { create(:position) }
+    let(:current_user) { create(:position_manager, position:).user }
+
+    it 'responds successfully' do
+      call
+      expect(response).to be_successful
+    end
+
+    context 'when logged in as an applicant' do
+      let(:current_user) { create(:user) }
+
+      it 'responds with a forbidden status' do
+        call
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
   end
 
   describe 'POST /positions' do
     subject(:submit) { post '/positions', params: { position: attributes } }
 
-    let(:department) { create(:department) }
-    let(:valid_attributes) { attributes_for(:position).merge(department_id: department.id) }
-    let(:attributes) { valid_attributes }
+    let(:current_user) { create(:user, :admin) }
+    let(:attributes) { {} }
 
-    shared_examples 'an authorized position creator' do |role|
-      context "with #{role} privilege" do
-        before { when_current_user_is role }
+    context 'with valid attributes' do
+      let(:attributes) { { name: 'Test position' } }
 
-        context 'with valid attributes' do
-          it 'creates a position' do
-            expect { submit }.to change(Position, :count).by(1)
-          end
+      it 'creates a position' do
+        expect { submit }.to change(Position, :count).by(1)
+      end
 
-          it 'creates a position with the given attributes' do
-            submit
-            created = Position.find_by!(name: attributes[:name])
-            expect(created).to have_attributes(attributes)
-          end
+      it 'creates a position with the given attributes' do
+        submit
+        expect(Position.last).to have_attributes(attributes)
+      end
 
-          it 'redirects to the staff dashboard' do
-            submit
-            expect(response).to redirect_to(staff_dashboard_path)
-          end
-        end
-
-        context 'with invalid attributes' do
-          let(:attributes) { valid_attributes.merge(name: nil) }
-
-          it 'does not create a position' do
-            expect { submit }.not_to change(Position, :count)
-          end
-
-          it 'redirects to the root path' do
-            submit
-            expect(response).to redirect_to(root_path)
-          end
-        end
-
-        context 'without position params' do
-          subject(:submit) { post '/positions' }
-
-          it 'returns bad request' do
-            submit
-            expect(response).to have_http_status(:bad_request)
-          end
-        end
+      it 'redirects to the position editor' do
+        submit
+        expect(response).to redirect_to(edit_position_path(Position.last))
       end
     end
 
-    it_behaves_like 'an authorized position creator', :staff
-    it_behaves_like 'an authorized position creator', :admin
-    it_behaves_like 'a forbidden position request', :student
+    context 'with manager adjustments' do
+      let(:manager) { create(:user) }
+      let(:attributes) { { name: 'Test Position', selected_manager_ids: [manager.id.to_s] } }
+
+      it 'creates a position' do
+        expect { submit }.to change(Position, :count).by(1)
+      end
+
+      it 'creates a position with the given managers' do
+        submit
+        expect(Position.last.managers).to contain_exactly(manager)
+      end
+
+      it 'redirects to the position editor' do
+        submit
+        expect(response).to redirect_to(edit_position_path(Position.last))
+      end
+    end
+
+    context 'with invalid attributes' do
+      let(:attributes) { { name: '' } }
+
+      it 'does not create a position' do
+        expect { submit }.not_to change(Position, :count)
+      end
+
+      it 'responds with an unprocessable content status' do
+        submit
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+
+    context 'when logged in as a position manager' do
+      let(:current_user) { create(:position_manager).user }
+
+      it 'responds with a forbidden status' do
+        submit
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
   end
 
-  describe 'GET /positions/:id/edit' do
-    subject(:submit) { get "/positions/#{position.id}/edit" }
+  describe 'PATCH /positions/:slug' do
+    subject(:submit) { patch "/positions/#{position.slug}", params: { position: attributes } }
 
-    shared_examples 'an authorized position editor' do |role|
-      context "with #{role} privilege" do
-        before { when_current_user_is role }
+    let!(:position) { create(:position) }
+    let(:current_user) { create(:position_manager, position:).user }
+    let(:attributes) { {} }
 
-        it 'returns a successful response' do
-          submit
-          expect(response).to have_http_status(:ok)
-        end
+    context 'with valid attributes' do
+      let(:attributes) { { name: 'Test position' } }
+
+      it 'updates the position with the given attributes' do
+        submit
+        expect(position.reload).to have_attributes(attributes)
+      end
+
+      it 'redirects to the position editor' do
+        submit
+        expect(response).to redirect_to(edit_position_path(position))
       end
     end
 
-    it_behaves_like 'an authorized position editor', :staff
-    it_behaves_like 'an authorized position editor', :admin
-    it_behaves_like 'a forbidden position request', :student
+    context 'with manager adjustments' do
+      let(:manager) { create(:user) }
+      let(:attributes) { { selected_manager_ids: [manager.id.to_s] } }
+
+      it 'updates the position with the given managers' do
+        submit
+        expect(position.reload.managers).to contain_exactly(manager)
+      end
+
+      it 'redirects to the position editor' do
+        submit
+        expect(response).to redirect_to(edit_position_path(Position.last))
+      end
+    end
+
+    context 'with invalid attributes' do
+      let(:attributes) { { name: '' } }
+
+      it 'does not update the position' do
+        expect { submit }.not_to(change { position.reload.attributes })
+      end
+
+      it 'responds with an unprocessable content status' do
+        submit
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+
+    context 'when logged in as an applicant' do
+      let(:current_user) { create(:user) }
+
+      it 'responds with a forbidden status' do
+        submit
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
   end
 
-  describe 'PUT /positions/:id' do
-    subject(:submit) { put "/positions/#{position.id}", params: { position: attributes } }
+  describe 'DELETE /positions/:slug' do
+    subject(:submit) { delete "/positions/#{position.slug}" }
 
-    let(:attributes) { { name: 'Updated name', default_interview_location: 'Updated place' } }
+    let!(:position) { create(:position) }
+    let(:current_user) { create(:position_manager, position:).user }
 
-    shared_examples 'an authorized position updater' do |role|
-      context "with #{role} privilege" do
-        before { when_current_user_is role }
+    context 'with no dependents' do
+      it 'deletes the position' do
+        submit
+        expect { position.reload }.to raise_error(ActiveRecord::RecordNotFound)
+      end
 
-        context 'with valid attributes' do
-          it 'updates the position with the given attributes' do
-            submit
-            expect(position.reload).to have_attributes(attributes)
-          end
-
-          it 'redirects to the staff dashboard' do
-            submit
-            expect(response).to redirect_to(staff_dashboard_path)
-          end
-        end
-
-        context 'with invalid attributes' do
-          let(:attributes) { { name: nil } }
-
-          it 'does not update the position' do
-            expect { submit }.not_to(change { position.reload.name })
-          end
-
-          it 'redirects to the root path' do
-            submit
-            expect(response).to redirect_to(root_path)
-          end
-        end
-
-        context 'without position params' do
-          subject(:submit) { put "/positions/#{position.id}" }
-
-          it 'returns bad request' do
-            submit
-            expect(response).to have_http_status(:bad_request)
-          end
-        end
+      it 'redirects to all positions' do
+        submit
+        expect(response).to redirect_to(positions_path)
       end
     end
 
-    it_behaves_like 'an authorized position updater', :staff
-    it_behaves_like 'an authorized position updater', :admin
-    it_behaves_like 'a forbidden position request', :student
-  end
+    context 'with dependent submissions' do
+      before { create(:submission, position:) }
 
-  describe 'DELETE /positions/:id' do
-    subject(:submit) { delete "/positions/#{position.id}" }
+      it 'does not delete the position' do
+        submit
+        expect { position.reload }.not_to raise_error
+      end
 
-    shared_examples 'an authorized position destroyer' do |role|
-      context "with #{role} privilege" do
-        before { when_current_user_is role }
-
-        it 'destroys the position' do
-          position
-          expect { submit }.to change(Position, :count).by(-1)
-        end
-
-        it 'redirects to the staff dashboard' do
-          submit
-          expect(response).to redirect_to(staff_dashboard_path)
-        end
+      it 'redirects to the position editor' do
+        submit
+        expect(response).to redirect_to(edit_position_path(position))
       end
     end
 
-    it_behaves_like 'an authorized position destroyer', :staff
-    it_behaves_like 'an authorized position destroyer', :admin
-    it_behaves_like 'a forbidden position request', :student
-  end
+    context 'when logged in as an applicant' do
+      let(:current_user) { create(:user) }
 
-  describe 'GET /positions/:id/saved_applications' do
-    subject(:submit) { get "/positions/#{position.id}/saved_applications" }
-
-    shared_examples 'an authorized saved applications viewer' do |role|
-      context "with #{role} privilege" do
-        before { when_current_user_is role }
-
-        it 'returns a successful response' do
-          submit
-          expect(response).to have_http_status(:ok)
-        end
+      it 'responds with a forbidden status' do
+        submit
+        expect(response).to have_http_status(:forbidden)
       end
     end
-
-    it_behaves_like 'an authorized saved applications viewer', :staff
-    it_behaves_like 'an authorized saved applications viewer', :admin
-    it_behaves_like 'a forbidden position request', :student
   end
 end
