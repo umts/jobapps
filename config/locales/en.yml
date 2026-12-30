@@ -32,10 +32,17 @@
 en:
   application:
     name: Transit Job Applications
+  activerecord:
+    attributes:
+      question:
+        data_type: Response type
   errors:
     messages:
       is_not_a_valid_email: is not a valid email
       or_draft_must_be_provided: or draft must be provided (but not both)
+  position_drafts:
+    publish:
+      performed: published
   date:
     formats:
       default: "%-m/%-d/%Y"

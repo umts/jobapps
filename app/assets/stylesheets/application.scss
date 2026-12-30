@@ -3,3 +3,7 @@
 @use "pkg:@umts/brand/fontawesome";
 @use "pkg:@umts/brand/public-sans";
 @use "pkg:@umts/brand/tom-select";
+
+.sortable-handle {
+  cursor: grab;
+}

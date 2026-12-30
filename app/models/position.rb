@@ -2,6 +2,7 @@
 
 class Position < ApplicationRecord
   extend FriendlyId
+  include HasQuestions
 
   friendly_id :name, use: :slugged
 
@@ -13,6 +14,8 @@ class Position < ApplicationRecord
   has_many :managers, through: :position_managers, source: :user
 
   accepts_nested_attributes_for :position_managers, allow_destroy: true
+
+  normalizes :email, with: ->(email) { email.presence }
 
   validates :name, presence: true, uniqueness: { case_sensitive: false }
   validates :email, email: true

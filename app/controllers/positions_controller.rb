@@ -19,15 +19,21 @@ class PositionsController < ApplicationController
 
   def edit
     authorize! @position
+    @draft = PositionDraft.find_or_initialize_by(position: @position, user: Current.user)
+    return if @draft.new_record?
+
+    @position.assign_attributes @draft.position_attributes
+    @questions = @draft.questions.sort_by(&:number)
   end
 
   def create
     authorize! @position
-    @position.assign_attributes position_params
-    if @position.save
+    @position.assign_attributes position_params.except(:questions)
+    if @position.save_with_questions(question_params)
       flash_success_for(@position)
       redirect_to edit_position_path(@position)
     else
+      @questions = @position.build_questions(question_params) if question_params
       flash_errors_now_for(@position)
       render :new, status: :unprocessable_content
     end
@@ -35,14 +41,12 @@ class PositionsController < ApplicationController
 
   def update
     authorize! @position
-    @position.assign_attributes position_params
-    if @position.save
+    if @position.update(manager_params)
       flash_success_for(@position)
-      redirect_to edit_position_path(@position)
     else
-      flash_errors_now_for(@position)
-      render :edit, status: :unprocessable_content
+      flash_errors_for(@position)
     end
+    redirect_to edit_position_path(@position)
   end
 
   def destroy
@@ -73,6 +77,12 @@ class PositionsController < ApplicationController
   end
 
   def position_params
-    params.expect position: [:name, :default_interview_location, :not_hiring_text, { selected_manager_ids: [] }]
+    params.expect position: [:name, :default_interview_location, :not_hiring_text, :active, :email, :eeo_enabled,
+                             :unavailability_enabled, :resume_upload_enabled, { selected_manager_ids: [] },
+                             { questions: [%i[prompt data_type required]] }]
   end
+
+  def question_params = position_params[:questions]&.values
+
+  def manager_params = params.expect(position: [{ selected_manager_ids: [] }])
 end

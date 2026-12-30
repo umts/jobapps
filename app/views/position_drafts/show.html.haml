@@ -1,0 +1,26 @@
+- content_for :title, "Preview #{@position.name}"
+= render layout: 'layouts/position', object: @position, locals: { nav_item: 'settings' } do
+  = render layout: 'umts/brand/card' do |card|
+    - card.heading 'Preview'
+    - card.body do
+      .card-body
+        .row.g-3
+          .col
+            .d-grid
+              = button_to publish_position_draft_path(@position), class: 'btn btn-primary', form_class: 'd-grid' do
+                %i.fa-solid.fa-upload
+                Publish
+          .col
+            .d-grid
+              = link_to edit_position_path(@position), class: 'btn btn-secondary' do
+                %i.fa-solid.fa-pen
+                Keep editing
+          .col
+            .d-grid
+              = button_to position_draft_path(@position),
+                          method: :delete,
+                          class: 'btn btn-neutral',
+                          form_class: 'd-grid',
+                          'data-confirm': 'Are you sure? Your draft will be lost.' do
+                %i.fa-solid.fa-rotate-left
+                Reset

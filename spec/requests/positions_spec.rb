@@ -109,6 +109,15 @@ RSpec.describe 'Positions' do
       expect(response).to be_successful
     end
 
+    context 'with your draft' do
+      before { create(:position_draft, position:, user: current_user) }
+
+      it 'responds successfully' do
+        call
+        expect(response).to be_successful
+      end
+    end
+
     context 'when logged in as an applicant' do
       let(:current_user) { create(:user) }
 
@@ -126,7 +135,10 @@ RSpec.describe 'Positions' do
     let(:attributes) { {} }
 
     context 'with valid attributes' do
-      let(:attributes) { { name: 'Test position' } }
+      let :attributes do
+        { name: 'Test position', default_interview_location: 'Bus Garage', not_hiring_text: 'Soon', active: false,
+          email: 'hiring@example.com', eeo_enabled: false, unavailability_enabled: true, resume_upload_enabled: true }
+      end
 
       it 'creates a position' do
         expect { submit }.to change(Position, :count).by(1)
@@ -175,6 +187,31 @@ RSpec.describe 'Positions' do
       end
     end
 
+    context 'with questions' do
+      let :attributes do
+        { name: 'Test position', questions: { '0' => { prompt: '' },
+                                              '1' => { prompt: 'Why?', data_type: 'text', required: '1' } } }
+      end
+
+      it 'creates the position with those questions' do
+        submit
+        expect(Position.last.questions.map { |question| [question.number, question.prompt] }).to eq([[1, 'Why?']])
+      end
+    end
+
+    context 'with an invalid question' do
+      let(:attributes) { { name: 'Test position', questions: { '1' => { prompt: 'Why?' } } } }
+
+      it 'does not create a position' do
+        expect { submit }.not_to change(Position, :count)
+      end
+
+      it 'responds with an unprocessable content status' do
+        submit
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+
     context 'when logged in as a position manager' do
       let(:current_user) { create(:position_manager).user }
 
@@ -190,14 +227,13 @@ RSpec.describe 'Positions' do
 
     let!(:position) { create(:position) }
     let(:current_user) { create(:position_manager, position:).user }
-    let(:attributes) { {} }
+    let(:manager) { create(:user) }
+    let(:attributes) { { selected_manager_ids: [manager.id.to_s] } }
 
-    context 'with valid attributes' do
-      let(:attributes) { { name: 'Test position' } }
-
-      it 'updates the position with the given attributes' do
+    context 'with manager adjustments' do
+      it 'updates the position with the given managers' do
         submit
-        expect(position.reload).to have_attributes(attributes)
+        expect(position.reload.managers).to contain_exactly(manager)
       end
 
       it 'redirects to the position editor' do
@@ -206,31 +242,29 @@ RSpec.describe 'Positions' do
       end
     end
 
-    context 'with manager adjustments' do
-      let(:manager) { create(:user) }
-      let(:attributes) { { selected_manager_ids: [manager.id.to_s] } }
+    context 'with other attributes' do
+      let(:attributes) { { selected_manager_ids: [manager.id.to_s], name: 'Test position', active: false } }
 
-      it 'updates the position with the given managers' do
+      it 'leaves them alone' do
+        expect { submit }.not_to(change { position.reload.attributes })
+      end
+    end
+
+    context 'with a manager that does not exist' do
+      let(:attributes) { { selected_manager_ids: ['0'] } }
+
+      it 'does not change the managers' do
+        expect { submit }.not_to(change { position.reload.managers.to_a })
+      end
+
+      it 'says why' do
         submit
-        expect(position.reload.managers).to contain_exactly(manager)
+        expect(flash[:alert]).to eq('Position managers user must exist')
       end
 
       it 'redirects to the position editor' do
         submit
-        expect(response).to redirect_to(edit_position_path(Position.last))
-      end
-    end
-
-    context 'with invalid attributes' do
-      let(:attributes) { { name: '' } }
-
-      it 'does not update the position' do
-        expect { submit }.not_to(change { position.reload.attributes })
-      end
-
-      it 'responds with an unprocessable content status' do
-        submit
-        expect(response).to have_http_status(:unprocessable_content)
+        expect(response).to redirect_to(edit_position_path(position))
       end
     end
 

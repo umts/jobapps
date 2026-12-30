@@ -5,7 +5,7 @@
     - card.body do
       .card-body
         = form_with model: @position do |f|
-          = render partial: 'fields', object: f
+          = render partial: 'fields', object: f, locals: { questions: @questions }
           .d-grid
             = f.button type: :submit, class: 'btn btn-primary' do
               %i.fa-solid.fa-save
