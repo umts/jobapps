@@ -1,0 +1,42 @@
+-# locals: (fields:, application:)
+%p Fields marked with an asterisk (*) are required.
+= fields.fields_for :user do |user_fields|
+  .mb-3
+    = user_fields.label :first_name, class: 'form-label'
+    = user_fields.text_field :first_name, disabled: true, class: 'form-control'
+  .mb-3
+    = user_fields.label :last_name, class: 'form-label'
+    = user_fields.text_field :last_name, disabled: true, class: 'form-control'
+  .mb-3
+    = user_fields.label :email, 'Email *', class: 'form-label'
+    = user_fields.email_field :email, required: true, autocomplete: 'email', class: 'form-control'
+= fields.fields_for :responses do |response_fields|
+  - application.questions.sort_by(&:number).each do |question|
+    = render 'submissions/question', fields: response_fields, question:, response: fields.object.response_to(question)
+- if application.unavailability_enabled?
+  %h2.h5.mt-4 Unavailability
+  %p
+    Check off the times each week when you are
+    %strong not
+    available to work this semester. This is used to determine if you have enough available time to commit to this
+    position.
+  = fields.fields_for :unavailability do |unavailability_fields|
+    = render 'submissions/unavailability_fields', fields: unavailability_fields
+- if application.eeo_enabled?
+  %h2.h5.mt-4 Voluntary Equal Employment Opportunity Information
+  %p
+    The University of Massachusetts and the Pioneer Valley Transit Authority are equal opportunity employers. To help
+    us ensure that we are complying with EEO policies, please supply the information requested below.
+  .mb-3
+    = fields.label :ethnicity, 'Please select the ethnic group with which you most closely identify:',
+                   class: 'form-label'
+    = fields.select :ethnicity, Submission::ETHNICITY_OPTIONS, { include_blank: 'Prefer not to answer' },
+                    class: 'form-select'
+  .mb-3
+    = fields.label :gender, 'Please select the gender with which you most closely identify:', class: 'form-label'
+    = fields.select :gender, Submission::GENDER_OPTIONS, { include_blank: 'Prefer not to answer' },
+                    class: 'form-select'
+- if application.resume_upload_enabled?
+  .mb-3
+    = fields.label :resume, 'Resume *', class: 'form-label'
+    = fields.file_field :resume, required: true, class: 'form-control'

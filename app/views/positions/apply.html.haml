@@ -9,7 +9,8 @@
           - if @positions.present?
             .list-group.list-group-flush
               - @positions.each do |position|
-                = link_to position.name, '#', class: 'list-group-item list-group-item action'
+                = link_to position.name, new_position_submission_path(position),
+                          class: 'list-group-item list-group-item-action'
           - else
             .card-body
               No open positions available

@@ -1,0 +1,16 @@
+-# locals: (fields:)
+.table-responsive.mb-3
+  %table.table.table-bordered.text-center
+    %thead
+      %tr
+        %td
+        - Unavailability::HOURS.each do |hour|
+          %th{ scope: 'col' }= hour
+    %tbody
+      - Unavailability::DAYS.each do |day|
+        %tr
+          %th{ scope: 'row' }= day.to_s.capitalize
+          - Unavailability::HOURS.each do |hour|
+            %td
+              - options = { multiple: true, include_hidden: false, class: 'form-check-input' }
+              = fields.check_box day, options.merge('aria-label': "#{day.to_s.capitalize} #{hour}"), hour

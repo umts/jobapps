@@ -8,6 +8,21 @@ RSpec.describe Question do
     it { is_expected.to belong_to(:position_draft).optional }
   end
 
+  describe '#answer_required?' do
+    it 'is true for a required question' do
+      expect(build(:question, required: true)).to be_answer_required
+    end
+
+    it 'is false for an optional question' do
+      expect(build(:question, required: false)).not_to be_answer_required
+    end
+
+    it 'is false for headings and explanations' do
+      questions = %w[heading explanation].map { |data_type| build(:question, data_type:, required: true) }
+      expect(questions).to all(have_attributes(answer_required?: false))
+    end
+  end
+
   describe 'validations' do
     subject(:question) { build(:question) }
 

@@ -34,6 +34,9 @@ en:
     name: Transit Job Applications
   errors:
     messages:
+      not_accepting_applications: This position is not currently accepting applications
+      question_unanswered: '"%{prompt}" must be answered'
+      questions_changed: The questions have changed since you opened this page, please answer them again
       is_not_a_valid_email: is not a valid email
       or_draft_must_be_provided: or draft must be provided (but not both)
   date:
@@ -42,6 +45,9 @@ en:
   time:
     formats:
       default: "%-m/%-d/%Y at %-I:%M %P"
+  submissions:
+    create:
+      performed: submitted
   submissions_mailer:
     received:
       subject: "New %{position} Application"

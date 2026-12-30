@@ -11,10 +11,31 @@ RSpec.describe Submission do
     it { is_expected.to have_one_attached(:resume).dependent(:destroy) }
   end
 
+  describe '#response_to' do
+    let(:question) { create(:question) }
+
+    it 'finds the response to the question' do
+      submission = build(:submission, data: [['Why?', 'Because', 'text', question.id]])
+      expect(submission.response_to(question)).to eq('Because')
+    end
+
+    it 'is nil when the question was not answered' do
+      expect(build(:submission).response_to(question)).to be_nil
+    end
+  end
+
   describe 'validations' do
     subject { build(:submission) }
 
     it { is_expected.to validate_presence_of(:data) }
+
+    it 'can still be updated after the position closes and its questions change' do
+      submission = create(:submission)
+      submission.position.update!(active: false, resume_upload_enabled: true)
+      create(:question, position: submission.position, required: true)
+      expect(described_class.find(submission.id).update(reviewed: true)).to be(true)
+    end
+
     it { is_expected.to validate_inclusion_of(:ethnicity).in_array(Submission::ETHNICITY_OPTIONS).allow_blank }
     it { is_expected.to validate_inclusion_of(:gender).in_array(Submission::GENDER_OPTIONS).allow_blank }
 
