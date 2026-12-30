@@ -1,0 +1,30 @@
+-# locals: (fields:, question:, response: nil)
+- prompt = question.required? ? "#{question.prompt} *" : question.prompt
+- options = { required: question.required?, class: 'form-control', value: response }
+- case question.data_type
+- when 'heading'
+  %h2.h5.mt-4= question.prompt
+- when 'explanation'
+  .mb-3= render_markdown question.prompt
+- when 'yes/no'
+  %fieldset.mb-3
+    %legend.form-label.fs-6= prompt
+    - %w[Yes No].each do |answer|
+      .form-check.form-check-inline
+        = fields.radio_button question.id, answer, required: question.required?, checked: response == answer,
+                                                   class: 'form-check-input'
+        = fields.label question.id, answer, value: answer, class: 'form-check-label'
+- else
+  .mb-3
+    = fields.label question.id, prompt, class: 'form-label'
+    - case question.data_type
+    - when 'long-text'
+      = fields.text_area question.id, options
+    - when 'phone-number'
+      = fields.phone_field question.id, **options, class: 'form-control phone', placeholder: '(XXX) XXX-XXXX'
+    - when 'date'
+      = fields.date_field question.id, options
+    - when 'number'
+      = fields.number_field question.id, options
+    - else
+      = fields.text_field question.id, options

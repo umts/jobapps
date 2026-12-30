@@ -1,0 +1,17 @@
+- content_for :title, "Apply for #{@position.name}"
+= render layout: 'umts/brand/resource' do |resource|
+  - resource.heading "Apply for #{@position.name}"
+  - resource.body do
+    = render layout: 'umts/brand/card' do |card|
+      - card.heading 'Application'
+      - card.body do
+        .card-body
+          - if @position.active?
+            = form_with model: [@position, @submission], html: { id: 'submission-form' } do |f|
+              = render 'submissions/fields', fields: f, application: @position
+              .d-grid
+                = f.button type: :submit, class: 'btn btn-primary' do
+                  %i.fa-solid.fa-paper-plane
+                  Submit application
+          - else
+            %p.mb-0= @position.not_hiring_text.presence || "We are not currently hiring for #{@position.name}."

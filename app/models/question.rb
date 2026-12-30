@@ -2,6 +2,7 @@
 
 class Question < ApplicationRecord
   DATA_TYPES = %w[text number yes/no date heading explanation long-text phone-number].freeze
+  UNANSWERED_DATA_TYPES = %w[heading explanation].freeze
 
   belongs_to :position, optional: true
   belongs_to :position_draft, optional: true
@@ -12,6 +13,8 @@ class Question < ApplicationRecord
   validates :number, uniqueness: { scope: :position_draft_id }, if: -> { position_draft_id.present? }
   validates :prompt, presence: true
   validate :belongs_to_position_or_draft
+
+  def answer_required? = required? && UNANSWERED_DATA_TYPES.exclude?(data_type)
 
   private
 
