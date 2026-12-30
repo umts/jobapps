@@ -1,21 +1,11 @@
--# locals: (fields:, questions: nil)
+-# locals: (fields:, questions: nil, managers: true)
 .mb-3
   = fields.label :name, class: 'form-label'
   = fields.text_field :name, required: true, class: 'form-control'
 .mb-3
   = fields.label :default_interview_location, class: 'form-label'
   = fields.text_field :default_interview_location, class: 'form-control'
-.mb-3
-  = fields.label :selected_manager_ids, 'Managers', class: 'form-label'
-  = fields.collection_select :selected_manager_ids,
-                             User.where(id: fields.object.selected_manager_ids),
-                             :id,
-                             ->(user) { "#{user.name} (#{user.entra_upn.presence || 'N/A'})" },
-                             {},
-                             multiple: true, class: 'form-select',
-                             data: { controller: 'tom-select',
-                                     'tom-select-search': true,
-                                     'tom-select-remote': users_path(format: :json) }
+= render('positions/manager_fields', fields:) if managers
 .mb-3
   = fields.label :not_hiring_text, class: 'form-label'
   = fields.text_area :not_hiring_text, class: 'form-control'
@@ -44,10 +34,10 @@
   %div{ data: { controller: 'sortable', template_target: 'append' } }
     - (questions || fields.object.questions.sort_by(&:number)).each.with_index(1) do |question, index|
       = fields.fields_for :questions, question, index: do |question_fields|
-        = render 'question_fields', fields: question_fields
+        = render 'positions/question_fields', fields: question_fields
   %template{ data: { template_target: 'source' } }
     = fields.fields_for :questions, Question.new, index: 'INDEX' do |question_fields|
-      = render 'question_fields', fields: question_fields
+      = render 'positions/question_fields', fields: question_fields
   = button_tag type: :button, class: 'btn btn-secondary mb-3', data: { action: 'template#append' } do
     %i.fa-solid.fa-plus
     Add question

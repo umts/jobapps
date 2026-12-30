@@ -9,6 +9,9 @@ Rails.application.routes.draw do
     member do
       get :saved_applications
     end
+    resource :draft, only: %i[show update destroy], controller: :position_drafts do
+      post :publish
+    end
   end
 
   get '/up' => 'rails/health#show', as: :rails_health_check

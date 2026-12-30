@@ -1,0 +1,12 @@
+-# locals: (fields:)
+.mb-3
+  = fields.label :selected_manager_ids, 'Managers', class: 'form-label'
+  = fields.collection_select :selected_manager_ids,
+                             User.where(id: fields.object.selected_manager_ids),
+                             :id,
+                             ->(user) { "#{user.name} (#{user.entra_upn.presence || 'N/A'})" },
+                             {},
+                             multiple: true, class: 'form-select',
+                             data: { controller: 'tom-select',
+                                     'tom-select-search': true,
+                                     'tom-select-remote': users_path(format: :json) }

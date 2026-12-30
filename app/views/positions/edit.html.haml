@@ -4,14 +4,33 @@
     - card.heading 'Edit Position'
     - card.body do
       .card-body
-        = form_with model: @position, html: { id: 'position-form' } do |f|
-          = render partial: 'fields', object: f, locals: { questions: @questions }
+        - if @draft.persisted?
+          .alert.alert-info You're editing your draft. Nothing changes for applicants until you publish it.
+        = form_with model: @position, url: position_draft_path(@position), method: :patch,
+                    html: { id: 'position-form' } do |f|
+          = render partial: 'positions/fields', object: f, locals: { questions: @questions, managers: false }
         .row.g-3
           .col
             .d-grid
-              = button_tag type: :submit, form: 'position-form', class: 'btn btn-primary' do
+              = button_tag type: :submit, form: 'position-form', name: :preview, value: true,
+                           class: 'btn btn-primary' do
                 %i.fa-solid.fa-save
                 Save
+          .col
+            .d-grid
+              = button_tag type: :submit, form: 'position-form', class: 'btn btn-secondary' do
+                %i.fa-solid.fa-clock
+                Save draft
+          - if @draft.persisted?
+            .col
+              .d-grid
+                = button_to position_draft_path(@position),
+                            method: :delete,
+                            class: 'btn btn-neutral',
+                            form_class: 'd-grid',
+                            'data-confirm': 'Are you sure? Your draft will be lost.' do
+                  %i.fa-solid.fa-rotate-left
+                  Reset
           - if allowed_to?(:destroy?, @position) # simplecov:disable branch
             .col
               .d-grid
@@ -22,3 +41,13 @@
                             'data-confirm': 'Are you sure? This cannot be undone.' do
                   %i.fa-solid.fa-trash
                   Delete
+  = render layout: 'umts/brand/card' do |card|
+    - card.heading 'Managers'
+    - card.body do
+      .card-body
+        = form_with model: @position do |f|
+          = render 'positions/manager_fields', fields: f
+          .d-grid
+            = f.button type: :submit, class: 'btn btn-primary' do
+              %i.fa-solid.fa-save
+              Save managers

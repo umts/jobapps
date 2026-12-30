@@ -109,6 +109,15 @@ RSpec.describe 'Positions' do
       expect(response).to be_successful
     end
 
+    context 'with your draft' do
+      before { create(:position_draft, position:, user: current_user) }
+
+      it 'responds successfully' do
+        call
+        expect(response).to be_successful
+      end
+    end
+
     context 'when logged in as an applicant' do
       let(:current_user) { create(:user) }
 
@@ -218,17 +227,13 @@ RSpec.describe 'Positions' do
 
     let!(:position) { create(:position) }
     let(:current_user) { create(:position_manager, position:).user }
-    let(:attributes) { {} }
+    let(:manager) { create(:user) }
+    let(:attributes) { { selected_manager_ids: [manager.id.to_s] } }
 
-    context 'with valid attributes' do
-      let :attributes do
-        { name: 'Test position', default_interview_location: 'Bus Garage', not_hiring_text: 'Soon', active: false,
-          email: 'hiring@example.com', eeo_enabled: false, unavailability_enabled: true, resume_upload_enabled: true }
-      end
-
-      it 'updates the position with the given attributes' do
+    context 'with manager adjustments' do
+      it 'updates the position with the given managers' do
         submit
-        expect(position.reload).to have_attributes(attributes)
+        expect(position.reload.managers).to contain_exactly(manager)
       end
 
       it 'redirects to the position editor' do
@@ -237,109 +242,29 @@ RSpec.describe 'Positions' do
       end
     end
 
-    context 'with manager adjustments' do
-      let(:manager) { create(:user) }
-      let(:attributes) { { selected_manager_ids: [manager.id.to_s] } }
+    context 'with other attributes' do
+      let(:attributes) { { selected_manager_ids: [manager.id.to_s], name: 'Test position', active: false } }
 
-      it 'updates the position with the given managers' do
+      it 'leaves them alone' do
+        expect { submit }.not_to(change { position.reload.attributes })
+      end
+    end
+
+    context 'with a manager that does not exist' do
+      let(:attributes) { { selected_manager_ids: ['0'] } }
+
+      it 'does not change the managers' do
+        expect { submit }.not_to(change { position.reload.managers.to_a })
+      end
+
+      it 'says why' do
         submit
-        expect(position.reload.managers).to contain_exactly(manager)
+        expect(flash[:alert]).to eq('Position managers user must exist')
       end
 
       it 'redirects to the position editor' do
         submit
-        expect(response).to redirect_to(edit_position_path(Position.last))
-      end
-    end
-
-    context 'with invalid attributes' do
-      let(:attributes) { { name: '' } }
-
-      it 'does not update the position' do
-        expect { submit }.not_to(change { position.reload.attributes })
-      end
-
-      it 'responds with an unprocessable content status' do
-        submit
-        expect(response).to have_http_status(:unprocessable_content)
-      end
-    end
-
-    context 'with a blank email' do
-      let(:attributes) { { email: '' } }
-
-      before { position.update! email: 'hiring@example.com' }
-
-      it 'clears the email' do
-        submit
-        expect(position.reload.email).to be_nil
-      end
-    end
-
-    context 'with questions' do
-      let :attributes do
-        { questions: { '0' => { prompt: '' },
-                       '9' => { prompt: 'Why?', data_type: 'text', required: '1' },
-                       '2' => { prompt: '', data_type: '' },
-                       '5' => { prompt: 'When?', data_type: 'date', required: '0' } } }
-      end
-
-      before { create(:question, position:, prompt: 'Old') }
-
-      it 'replaces the questions with the ones that were filled in, numbered in the order they were sent' do
-        submit
-        expect(position.reload.questions.map { |question| question.slice(:number, :prompt, :data_type, :required) })
-          .to eq([{ 'number' => 1, 'prompt' => 'Why?', 'data_type' => 'text', 'required' => true },
-                  { 'number' => 2, 'prompt' => 'When?', 'data_type' => 'date', 'required' => false }])
-      end
-    end
-
-    context 'with every question removed' do
-      let(:attributes) { { questions: { '0' => { prompt: '' } } } }
-
-      before { create(:question, position:) }
-
-      it 'removes them' do
-        submit
-        expect(position.reload.questions).to be_empty
-      end
-    end
-
-    context 'without questions' do
-      let(:attributes) { { name: 'Test position' } }
-
-      before { create(:question, position:, prompt: 'Old') }
-
-      it 'leaves the questions alone' do
-        submit
-        expect(position.reload.questions.map(&:prompt)).to eq(['Old'])
-      end
-    end
-
-    context 'with an invalid question' do
-      let :attributes do
-        { name: 'Test position',
-          questions: { '1' => { prompt: 'Why?', data_type: 'text' }, '2' => { prompt: 'When?' } } }
-      end
-
-      before { create(:question, position:, prompt: 'Old') }
-
-      it 'does not change the questions' do
-        expect { submit }.not_to(change { position.reload.questions.map(&:prompt) })
-      end
-
-      it 'does not save the other changes' do
-        expect { submit }.not_to(change { position.reload.name })
-      end
-
-      it 'says which question is invalid' do
-        submit
-        expect(flash[:alert]).to include("Question 2: Response type can't be blank")
-      end
-
-      it 'responds with an unprocessable content status' do
-        submit
-        expect(response).to have_http_status(:unprocessable_content)
+        expect(response).to redirect_to(edit_position_path(position))
       end
     end
 

@@ -19,12 +19,17 @@ class PositionsController < ApplicationController
 
   def edit
     authorize! @position
+    @draft = PositionDraft.find_or_initialize_by(position: @position, user: Current.user)
+    return if @draft.new_record?
+
+    @position.assign_attributes @draft.position_attributes
+    @questions = @draft.questions.sort_by(&:number)
   end
 
   def create
     authorize! @position
     @position.assign_attributes position_params.except(:questions)
-    if save_position
+    if @position.save_with_questions(question_params)
       flash_success_for(@position)
       redirect_to edit_position_path(@position)
     else
@@ -36,15 +41,12 @@ class PositionsController < ApplicationController
 
   def update
     authorize! @position
-    @position.assign_attributes position_params.except(:questions)
-    if save_position
+    if @position.update(manager_params)
       flash_success_for(@position)
-      redirect_to edit_position_path(@position)
     else
-      @questions = @position.build_questions(question_params) if question_params
-      flash_errors_now_for(@position)
-      render :edit, status: :unprocessable_content
+      flash_errors_for(@position)
     end
+    redirect_to edit_position_path(@position)
   end
 
   def destroy
@@ -82,14 +84,5 @@ class PositionsController < ApplicationController
 
   def question_params = position_params[:questions]&.values
 
-  def save_position
-    Position.transaction do
-      raise ActiveRecord::Rollback unless @position.save
-
-      @position.replace_questions question_params if question_params
-      raise ActiveRecord::Rollback if @position.errors.any?
-
-      true
-    end
-  end
+  def manager_params = params.expect(position: [{ selected_manager_ids: [] }])
 end
