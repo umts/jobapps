@@ -8,6 +8,301 @@ RSpec.describe 'Submissions' do
   let(:position) { create(:position) }
   let(:current_user) { create(:user) }
 
+  describe 'GET /positions/:slug/submissions' do
+    subject(:call) { get "/positions/#{position.slug}/submissions" }
+
+    let(:current_user) { create(:position_manager, position:).user }
+
+    it 'says when there are no submissions' do
+      call
+      expect(response.parsed_body.text.scan('No applications found').size).to eq(2)
+    end
+
+    context 'with submissions in every state' do
+      let(:oldest) { create(:submission, position:, created_at: Time.zone.local(2026, 11, 2)) }
+      let(:newest) { create(:submission, position:, created_at: Time.zone.local(2026, 11, 3)) }
+      let(:saved) do
+        create(:submission, position:, saved_for_later: true, note_for_later: 'Ask in the spring',
+                            date_for_later: Date.new(2027, 3, 1))
+      end
+
+      before do
+        [newest, saved, oldest]
+        create(:submission, position:, reviewed: true)
+        create(:submission)
+      end
+
+      it "lists the position's pending submissions newest first, then the saved ones" do
+        call
+        names = response.parsed_body.css('.list-group-item .applicant').map { |name| name.text.strip }
+        expect(names).to eq([newest, oldest, saved].map { |submission| submission.user.name })
+      end
+
+      it 'shows when each was submitted' do
+        call
+        expect(response.parsed_body.text).to include('11/2/2026', '11/3/2026')
+      end
+
+      it 'shows why the saved ones were saved and when to review them' do
+        call
+        expect(response.parsed_body.text).to include('Ask in the spring', 'Review on 3/1/2027')
+      end
+
+      it 'links to each submission' do
+        call
+        expect(response.parsed_body.css('.list-group-item').pluck('href'))
+          .to eq([newest, oldest, saved].map { |submission| "/submissions/#{submission.id}" })
+      end
+    end
+
+    context 'when logged in as an admin' do
+      let(:current_user) { create(:user, :admin) }
+
+      it 'responds successfully' do
+        call
+        expect(response).to be_successful
+      end
+    end
+
+    context 'when logged in as a manager of another position' do
+      let(:current_user) { create(:position_manager).user }
+
+      it 'responds with a forbidden status' do
+        call
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context 'when logged in as an applicant' do
+      let(:current_user) { create(:submission, position:).user }
+
+      it 'responds with a forbidden status' do
+        call
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context 'when not logged in' do
+      let(:current_user) { nil }
+
+      it 'responds with an unauthorized status' do
+        call
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+  end
+
+  describe 'GET /submissions/:id' do
+    subject(:call) { get "/submissions/#{submission.id}" }
+
+    let(:submission) do
+      create(:submission, position:, data: [['Why us?', 'I like buses', 'text', 1]], staff_note: 'Internal staff note',
+                          note_for_later: 'Internal later note', ethnicity: 'Multiracial', gender: 'Female',
+                          created_at: Time.zone.local(2026, 11, 2, 9, 5))
+    end
+    let(:current_user) { create(:position_manager, position:).user }
+    let(:text) { response.parsed_body.text.squish }
+
+    shared_examples 'a visible submission' do
+      it 'shows who applied and their answers' do
+        call
+        expect(text).to include(submission.user.name, submission.user.email, 'Why us?', 'I like buses')
+      end
+
+      it 'does not show the EEO data' do
+        call
+        expect(text).not_to match(/Multiracial|Female/)
+      end
+    end
+
+    it_behaves_like 'a visible submission'
+
+    it 'shows managers the internal notes' do
+      call
+      expect(text).to include('Staff note: Internal staff note', 'Previously saved for later: Internal later note')
+    end
+
+    it 'shows when it was submitted' do
+      call
+      expect(text).to include('Submitted 11/2/2026 at 9:05 am')
+    end
+
+    context 'when saved for later' do
+      before { submission.update!(saved_for_later: true, date_for_later: Date.new(2027, 3, 1)) }
+
+      it 'shows managers why and when to review it' do
+        call
+        expect(text).to include(' Saved for later: Internal later note', 'Review on: 3/1/2027')
+      end
+    end
+
+    context 'when logged in as an admin' do
+      let(:current_user) { create(:user, :admin) }
+
+      it_behaves_like 'a visible submission'
+    end
+
+    context 'when logged in as the applicant' do
+      let(:current_user) { submission.user }
+
+      it_behaves_like 'a visible submission'
+
+      it 'does not show the internal notes' do
+        call
+        expect(text).not_to include('Internal staff note', 'Internal later note')
+      end
+
+      it 'does not link to the position' do
+        call
+        expect(response.body).not_to include("/positions/#{position.slug}")
+      end
+    end
+
+    context 'when logged in as another applicant' do
+      let(:current_user) { create(:submission, position:).user }
+
+      it 'responds with a forbidden status' do
+        call
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context 'when logged in as a manager of another position' do
+      let(:current_user) { create(:position_manager).user }
+
+      it 'responds with a forbidden status' do
+        call
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context 'when not logged in' do
+      let(:current_user) { nil }
+
+      it 'responds with an unauthorized status' do
+        call
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    context 'with answers of different types' do
+      let(:submission) do
+        create(:submission, position:, data: [['About you', nil, 'heading', 1], ['Read *this*', nil, 'explanation', 2],
+                                              ['Start date', '2027-01-15', 'date', 3],
+                                              ['Old date', '03/25/2016', 'date', 4],
+                                              ['Long date', 'x' * 129, 'date', 5],
+                                              ['Nickname', '', 'text', 6],
+                                              ['Not a date', '2027-01-15', 'text', 7],
+                                              ['Tags', "<b>bold</b>\nline", 'long-text', 8], %w[Untyped Answer]])
+      end
+
+      it 'shows headings without an answer' do
+        call
+        expect(response.parsed_body.css('h2').map(&:text)).to include('About you')
+      end
+
+      it 'renders explanations as markdown' do
+        call
+        expect(response.body).to include('Read <em>this</em>')
+      end
+
+      it 'keeps line breaks' do
+        call
+        expect(response.parsed_body.css('dl.responses br').size).to eq(1)
+      end
+
+      it 'shows each answer' do
+        call
+        expect(response.parsed_body.css('dl.responses dd').map { |answer| answer.text.strip })
+          .to eq(['1/15/2027', '03/25/2016', 'x' * 129, 'No answer', '2027-01-15', "<b>bold</b>\nline", 'Answer'])
+      end
+    end
+
+    context 'with unavailability' do
+      before { create(:unavailability, submission:, monday: %w[7AM 8AM], friday: %w[5PM]) }
+
+      it 'marks the unavailable times' do
+        call
+        marked = response.parsed_body.css('tbody tr').to_h do |row|
+          [row.at_css('th').text, Unavailability::HOURS.select.with_index { |_, i| row.css('td')[i].at_css('i') }]
+        end
+        expect(marked).to include('Monday' => %w[7AM 8AM], 'Friday' => %w[5PM], 'Sunday' => [])
+      end
+    end
+
+    context 'with a resume' do
+      before { submission.resume.attach(io: StringIO.new('resume'), filename: 'resume.pdf') }
+
+      it 'links to it' do
+        call
+        link = response.parsed_body.css('a').find { |a| a.text == 'resume.pdf' }
+        expect(link['href']).to end_with('/resume.pdf?disposition=attachment')
+      end
+    end
+  end
+
+  describe 'the status on GET /submissions/:id' do
+    subject(:status) do
+      get "/submissions/#{submission.id}"
+      response.parsed_body.at_css('.submission-status').text.squish
+    end
+
+    let(:submission) { create(:submission, position:, reviewed: true) }
+    let(:current_user) { submission.user }
+
+    context 'when pending' do
+      let(:submission) { create(:submission, position:) }
+
+      it { is_expected.to eq('This application has not been reviewed yet.') }
+    end
+
+    context 'when saved for later' do
+      let(:submission) { create(:submission, position:, saved_for_later: true, note_for_later: 'Later') }
+
+      it { is_expected.to eq('This application has not been reviewed yet.') }
+    end
+
+    context 'when saved for later and logged in as a manager of the position' do
+      let(:submission) { create(:submission, position:, saved_for_later: true, note_for_later: 'Later') }
+      let(:current_user) { create(:position_manager, position:).user }
+
+      it { is_expected.to eq('This application is saved for later.') }
+    end
+
+    context 'when denied' do
+      it { is_expected.to eq('This application was denied.') }
+    end
+
+    context 'when denied with a reason' do
+      let(:submission) { create(:submission, position:, reviewed: true, rejection_message: 'No openings left') }
+
+      it { is_expected.to eq('This application was denied. Reason: No openings left') }
+    end
+
+    context 'with an interview coming up' do
+      before { create(:interview, submission:, location: 'Garage', scheduled: Time.zone.local(2027, 1, 15, 14, 30)) }
+
+      it { is_expected.to eq('Interview scheduled for 1/15/2027 at 2:30 pm (Garage).') }
+    end
+
+    context 'with an interview and saved for later' do
+      let(:submission) { create(:submission, position:, reviewed: true, saved_for_later: true, note_for_later: 'x') }
+
+      before { create(:interview, submission:, location: 'Garage', scheduled: Time.zone.local(2027, 1, 15, 14, 30)) }
+
+      it { is_expected.to eq('Interview scheduled for 1/15/2027 at 2:30 pm (Garage).') }
+    end
+
+    context 'with a completed interview' do
+      before do
+        create(:interview, submission:, location: 'Garage', scheduled: Time.zone.local(2026, 1, 15, 14, 30),
+                           completed: true)
+      end
+
+      it { is_expected.to eq('Interview completed on 1/15/2026 at 2:30 pm (Garage).') }
+    end
+  end
+
   describe 'GET /positions/:slug/submissions/new' do
     subject(:call) { get "/positions/#{position.slug}/submissions/new" }
 

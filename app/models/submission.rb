@@ -29,6 +29,9 @@ class Submission < ApplicationRecord
   validate :questions_unchanged, on: :create
   validate :required_questions_answered, on: :create
 
+  scope :pending, -> { where reviewed: false, saved_for_later: false }
+  scope :saved, -> { where saved_for_later: true }
+
   def responses=(responses)
     responses = responses.to_h.stringify_keys
     @unknown_question_ids = responses.keys - questions.map { |question| question.id.to_s }

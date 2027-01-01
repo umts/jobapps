@@ -1,0 +1,3 @@
+- content_for :title, "#{@submission.user.name} - #{@submission.position.name}"
+= render layout: 'layouts/position', object: @submission.position, locals: { nav_item: 'applications' } do
+  = render 'submissions/submission', submission: @submission

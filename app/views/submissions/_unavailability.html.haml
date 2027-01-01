@@ -1,0 +1,19 @@
+-# locals: (unavailability:)
+%p Marked times are when the applicant is not available to work.
+.table-responsive
+  %table.table.table-bordered.text-center
+    %thead
+      %tr
+        %td
+        - Unavailability::HOURS.each do |hour|
+          %th{ scope: 'col' }= hour
+    %tbody
+      - Unavailability::DAYS.each do |day|
+        %tr
+          %th{ scope: 'row' }= day.to_s.capitalize
+          - Unavailability::HOURS.each do |hour|
+            - if unavailability.public_send(day).include?(hour)
+              %td.table-secondary
+                %i.fa-solid.fa-xmark{ role: 'img', 'aria-label': 'Unavailable' }
+            - else
+              %td

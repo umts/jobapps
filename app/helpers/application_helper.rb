@@ -7,4 +7,12 @@ module ApplicationHelper
     # rubocop:disable-next Rails/OutputSafety
     markdown.render(text).html_safe
   end
+
+  def format_response(response, data_type)
+    return 'No answer' if response.blank?
+
+    data_type == 'date' ? l(Date.iso8601(response)) : response
+  rescue ArgumentError
+    response
+  end
 end

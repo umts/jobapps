@@ -1,0 +1,36 @@
+-# locals: (submission:)
+- manager = allowed_to?(:manage?, submission)
+.mb-3
+  = render layout: 'umts/brand/card' do |card|
+    - card.heading submission.user.name
+    - card.body do
+      .card-body
+        %p
+          = mail_to submission.user.email
+          %br
+          Submitted #{l(submission.created_at)}
+        .submission-status
+          = render 'submissions/status', submission:, manager:
+        - if manager && submission.note_for_later.present?
+          %p.mt-3.mb-0
+            %strong= submission.saved_for_later? ? 'Saved for later:' : 'Previously saved for later:'
+            = submission.note_for_later
+        - if manager && submission.date_for_later.present?
+          %p.mt-3.mb-0
+            %strong Review on:
+            = l(submission.date_for_later)
+        - if manager && submission.staff_note.present?
+          %p.mt-3.mb-0
+            %strong Staff note:
+            = submission.staff_note
+= render layout: 'umts/brand/card' do |card|
+  - card.heading 'Application'
+  - card.body do
+    .card-body
+      = render 'submissions/responses', submission:
+      - if submission.unavailability.present?
+        %h2.h5.mt-4 Unavailability
+        = render 'submissions/unavailability', unavailability: submission.unavailability
+      - if submission.resume.attached?
+        %h2.h5.mt-4 Resume
+        = link_to submission.resume.filename, rails_blob_path(submission.resume, disposition: 'attachment')

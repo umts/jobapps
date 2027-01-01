@@ -21,4 +21,5 @@
           - card.body do
             .list-group.list-group-flush
               - @submissions.each do |submission|
-                = link_to submission.position.name, '#', class: 'list-group-item list-group-item-action'
+                = link_to submission.position.name, submission_path(submission),
+                          class: 'list-group-item list-group-item-action'

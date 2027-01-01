@@ -1,0 +1,13 @@
+-# locals: (submission:, manager:)
+- interview = submission.interview
+- if submission.reviewed? && interview.present?
+  = interview.completed? ? 'Interview completed on' : 'Interview scheduled for'
+  #{l(interview.scheduled)} (#{interview.location}).
+- elsif submission.reviewed?
+  This application was denied.
+  - if submission.rejection_message.present?
+    Reason: #{submission.rejection_message}
+- elsif manager && submission.saved_for_later?
+  This application is saved for later.
+- else
+  This application has not been reviewed yet.

@@ -1,0 +1,11 @@
+-# locals: (submission:)
+- submission.data.each do |prompt, response, data_type|
+  - case data_type
+  - when 'heading'
+    %h2.h5.mt-4= prompt
+  - when 'explanation'
+    = render_markdown prompt
+  - else
+    %dl.responses.mb-3
+      %dt= prompt
+      %dd.mb-0.text-break= simple_format h(format_response(response, data_type)), class: 'mb-0'

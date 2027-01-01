@@ -1,0 +1,20 @@
+-# locals: (heading:, submissions:)
+= render layout: 'umts/brand/card' do |card|
+  - card.heading heading
+  - card.body do
+    - if submissions.present?
+      .list-group.list-group-flush
+        - submissions.each do |submission|
+          = link_to submission_path(submission),
+                    class: 'list-group-item list-group-item-action d-flex justify-content-between gap-3' do
+            %span
+              %span.applicant= submission.user.name
+              - if submission.saved_for_later?
+                %small.d-block= submission.note_for_later
+            %span.text-end
+              = l(submission.created_at.to_date)
+              - if submission.saved_for_later? && submission.date_for_later.present?
+                %small.d-block Review on #{l(submission.date_for_later)}
+    - else
+      .card-body
+        No applications found

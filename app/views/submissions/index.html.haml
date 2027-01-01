@@ -1,0 +1,5 @@
+- content_for :title, "#{@position.name} Applications"
+= render layout: 'layouts/position', object: @position, locals: { nav_item: 'applications' } do
+  .mb-3
+    = render 'submissions/list', heading: 'Pending Applications', submissions: @pending_submissions
+  = render 'submissions/list', heading: 'Saved for Later', submissions: @saved_submissions

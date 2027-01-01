@@ -6,7 +6,7 @@ Rails.application.routes.draw do
   mount MaintenanceTasks::Engine, at: '/maintenance_tasks'
 
   resources :positions do
-    resources :submissions, only: %i[new create]
+    resources :submissions, only: %i[index new create show], shallow: true
     member do
       get :saved_applications
     end

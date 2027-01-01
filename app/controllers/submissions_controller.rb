@@ -1,8 +1,20 @@
 # frozen_string_literal: true
 
 class SubmissionsController < ApplicationController
-  before_action :find_position
-  before_action :initialize_submission
+  before_action :find_position, except: :show
+  before_action :initialize_submission, only: %i[new create]
+
+  def index
+    authorize! @position, to: :manage?
+    submissions = @position.submissions.includes(:user).order(created_at: :desc)
+    @pending_submissions = submissions.pending
+    @saved_submissions = submissions.saved
+  end
+
+  def show
+    @submission = Submission.find params.expect(:id)
+    authorize! @submission
+  end
 
   def new
     authorize! @submission

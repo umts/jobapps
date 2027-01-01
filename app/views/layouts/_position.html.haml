@@ -6,6 +6,10 @@
       = link_to position_path(position), class: ['nav-link', nav_item == 'details' && 'active'] do
         %i.fa-solid.fa-circle-info
         Details
+    - if allowed_to?(:manage?, position) # simplecov:disable branch
+      = link_to position_submissions_path(position), class: ['nav-link', nav_item == 'applications' && 'active'] do
+        %i.fa-solid.fa-inbox
+        Applications
     - if allowed_to?(:edit?, position) # simplecov:disable branch
       = link_to edit_position_path(position), class: ['nav-link', nav_item == 'settings' && 'active'] do
         %i.fa-solid.fa-gears

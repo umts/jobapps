@@ -6,7 +6,6 @@
   - @submissions.each do |submission|
     %li
       %p
-        -# TODO: Fill in submission url.
-        = link_to '#' do
+        = link_to submission_url(submission) do
           #{submission.user.name} (#{l(submission.created_at.to_date)})
       = submission.note_for_later

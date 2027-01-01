@@ -30,6 +30,10 @@ RSpec.describe SubmissionsMailer do
       it 'mentions the position and applicant in the body' do
         expect(mail.body.encoded).to include(submission.position.name, submission.user.name)
       end
+
+      it 'links to the submission' do
+        expect(mail.body.encoded).to include(%(href="http://example.com/submissions/#{submission.id}"))
+      end
     end
   end
 
@@ -57,6 +61,10 @@ RSpec.describe SubmissionsMailer do
 
     it 'includes the note for later in the body' do
       expect(mail.body.encoded).to include(submission.note_for_later)
+    end
+
+    it 'links to the submission' do
+      expect(mail.body.encoded).to include(%(href="http://example.com/submissions/#{submission.id}"))
     end
   end
 
@@ -95,6 +103,11 @@ RSpec.describe SubmissionsMailer do
         end
         expect(mail.body.encoded).to include(*details.flatten)
       end
+
+      it 'links to each submission' do
+        links = submissions.map { |submission| %(href="http://example.com/submissions/#{submission.id}") }
+        expect(mail.body.encoded).to include(*links)
+      end
     end
   end
 
@@ -118,6 +131,10 @@ RSpec.describe SubmissionsMailer do
 
     it 'is addressed to the applicant' do
       expect(mail.body.encoded).to include("#{submission.user.first_name},", 'Best,', 'UMass Transit Services')
+    end
+
+    it 'links to the submission' do
+      expect(mail.body.encoded).to include(%(href="http://example.com/submissions/#{submission.id}"))
     end
 
     context 'when a rejection message is provided' do
